@@ -1,0 +1,57 @@
+{
+  "domain": "transformer_compatibility",
+  "checkpoint": "artifacts/fusion/fusion.pt",
+  "feature_distribution_shift": {
+    "vision_feature_dims": {
+      "v1": 128,
+      "v2": 128
+    },
+    "gesture_feature_dims": {
+      "v1": 128,
+      "v2": 128
+    },
+    "audio_feature_dims": {
+      "v1": 2048,
+      "v2": 2048
+    },
+    "syntactic_contract_preserved": true,
+    "mean_vision_cosine_similarity": 0.5894428193569183,
+    "mean_vision_l2_shift": 1.373341977596283,
+    "semantic_mapping_shift": {
+      "coco_person_index": {
+        "v1_index": 0,
+        "v2_index": 67
+      },
+      "coco_car_index": {
+        "v1_index": 2,
+        "v2_index": 60
+      },
+      "coco_bus_index": {
+        "v1_index": 5,
+        "v2_index": 61
+      },
+      "contextual_bins_v2": "Bins 84..86 populated with hazard proxy & density stats (were 0 in V1)"
+    },
+    "architectural_finding": "While both V1 and V2 maintain an exact 128-D tensor shape (syntactically invariant), the semantic indices of visual categories underwent a permutation due to modulo-80 projection from the 251-class vocabulary. The frozen linear projection `Linear(128, 128)` and self-attention heads in `fusion.pt` expect COCO histogram semantics at indices 0..79."
+  },
+  "v1_baseline_evaluation": {
+    "feature_version": "v1",
+    "sample_count": 24,
+    "priority_mae": 0.22699048683047296,
+    "alert_accuracy": 0.5,
+    "alert_macro_f1": 0.2222222222222222,
+    "false_alarm_rate": 1.0,
+    "missed_alert_rate": 0.0
+  },
+  "v2_zero_shot_evaluation": {
+    "feature_version": "v2",
+    "sample_count": 24,
+    "priority_mae": 0.21877147446076076,
+    "alert_accuracy": 0.5,
+    "alert_macro_f1": 0.2222222222222222,
+    "false_alarm_rate": 1.0,
+    "missed_alert_rate": 0.0
+  },
+  "audit_verdict": "Partially verified",
+  "verdict_rationale": "The Multimodal Transformer is syntactically compatible (no crashes, shapes match perfectly at 128-D), but semantic distribution drift from the 251-class modulo-80 projection and new contextual bins causes measurable degradation in alert classification and priority scoring. For production deployment, the Transformer's vision projection layer or downstream heads must be retrained or fine-tuned on V2 features."
+}

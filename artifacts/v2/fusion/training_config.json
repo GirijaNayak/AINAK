@@ -1,0 +1,131 @@
+{
+  "model": "V2MultimodalTransformer",
+  "parameters": 608142,
+  "seed": 42,
+  "optimizer": "AdamW",
+  "initial_lr": 0.001,
+  "min_lr": 1e-05,
+  "scheduler": "CosineAnnealingLR(T_max=25)",
+  "weight_decay": 0.0001,
+  "batch_size": 16,
+  "epochs": 25,
+  "sequence_length": 4,
+  "loss_weights": {
+    "scenario": 1.0,
+    "alert": 1.0,
+    "priority": 2.0
+  },
+  "splits": {
+    "train": 180,
+    "validation": 116,
+    "test": 64,
+    "total": 360
+  },
+  "test_results": {
+    "scenario_accuracy": 1.0,
+    "scenario_macro_f1": 1.0,
+    "alert_accuracy": 0.78125,
+    "alert_macro_f1": 0.8053150553150553,
+    "priority_mae": 0.09317991975694895
+  },
+  "ablations": [
+    {
+      "ablation": "Vision Only",
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "scenario_f1": 0.3541,
+      "scenario_acc": 0.5156,
+      "alert_f1": 0.4324,
+      "alert_acc": 0.5625,
+      "priority_mae": 0.1382,
+      "test_loss": 4.1734
+    },
+    {
+      "ablation": "Audio Only",
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "scenario_f1": 0.6884,
+      "scenario_acc": 0.6094,
+      "alert_f1": 0.8086,
+      "alert_acc": 0.8281,
+      "priority_mae": 0.1346,
+      "test_loss": 2.0848
+    },
+    {
+      "ablation": "Gesture Only",
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "scenario_f1": 0.8464,
+      "scenario_acc": 0.8438,
+      "alert_f1": 0.6551,
+      "alert_acc": 0.6406,
+      "priority_mae": 0.1527,
+      "test_loss": 2.2982
+    },
+    {
+      "ablation": "Vision + Audio",
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "scenario_f1": 0.7332,
+      "scenario_acc": 0.6406,
+      "alert_f1": 0.7793,
+      "alert_acc": 0.8125,
+      "priority_mae": 0.1136,
+      "test_loss": 2.1146
+    },
+    {
+      "ablation": "Vision + Gesture",
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "scenario_f1": 0.8654,
+      "scenario_acc": 0.875,
+      "alert_f1": 0.6279,
+      "alert_acc": 0.625,
+      "priority_mae": 0.1303,
+      "test_loss": 1.6775
+    },
+    {
+      "ablation": "Audio + Gesture",
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "scenario_f1": 0.955,
+      "scenario_acc": 0.9531,
+      "alert_f1": 0.717,
+      "alert_acc": 0.7031,
+      "priority_mae": 0.1223,
+      "test_loss": 1.3345
+    },
+    {
+      "ablation": "Full Multimodal (V+A+G)",
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "scenario_f1": 0.955,
+      "scenario_acc": 0.9531,
+      "alert_f1": 0.717,
+      "alert_acc": 0.7031,
+      "priority_mae": 0.1113,
+      "test_loss": 1.0151
+    }
+  ]
+}

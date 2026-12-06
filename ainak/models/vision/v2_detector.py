@@ -1,10 +1,10 @@
 """AI AINAK — Vision V2 Expanded Object Detector (YOLO-World Open Vocabulary)
 
-Expands the visual detection vocabulary from 80 COCO categories to 220+
+Expands the visual detection vocabulary from 80 COCO categories to 251
 accessibility, everyday navigation, infrastructure, and hazard categories.
 
-Preserves 100% compatibility with AINAK's 128-dimensional multimodal
-feature interface, tracking logic, and depth estimation.
+Preserves 100% compatibility with AINAK's 128-D runtime ModelEvent interface
+and 256-D V2 Transformer feature contract (251 class scores + 5 spatial metrics).
 """
 from __future__ import annotations
 
@@ -16,13 +16,21 @@ from typing import Any
 import numpy as np
 
 from ...runtime.events import Detection, ModelEvent
+from .config_loader import build_category_threshold_lookup, load_vision_config
 from .depth import RelativeDepthEstimator
-from .hazard_scorer import VisionHazardScorer, ScoredHazard
+from .hazard_scorer import ScoredHazard, VisionHazardScorer
+from .tracker import (
+    ByteTrackStyleTracker,
+    SpatialZoneTracker,
+    SynonymGroupNMS,
+    filter_detections,
+)
+from .v2_hazard_engine import ContextualHazardEngineV2
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
 CLASSES_JSON_PATH = ROOT / "artifacts" / "v2" / "vision" / "yolo_world_classes.json"
 
-# 225 Curated Accessibility, Navigation, Everyday & Hazard Categories
+# 251 Curated Accessibility, Navigation, Everyday & Hazard Categories (indices 0..250)
 EXPANDED_OBJECT_CLASSES: list[str] = [
     # 1. Everyday personal objects
     "keys", "wallet", "purse", "backpack", "handbag", "suitcase", "umbrella",
@@ -81,188 +89,355 @@ EXPANDED_OBJECT_CLASSES: list[str] = [
 ]
 
 
+def build_v2_feature_vector(
+    items: list[dict[str, Any]],
+    frame_shape: tuple[int, int],
+    class_to_idx: dict[str, int] | None = None,
+) -> np.ndarray:
+    """Build the canonical 256-D V2 Transformer vision feature vector.
+
+    Layout:
+      - vec[0:251]: max detection confidence per class index 0..250
+      - vec[251:256]: [cx, cy, area_ratio, corridor_alignment, max_conf] for top detection
+    """
+    vec = np.zeros(256, dtype=np.float32)
+    if not items:
+        return vec
+
+    h_img = max(1, int(frame_shape[0]))
+    w_img = max(1, int(frame_shape[1]))
+    lookup = class_to_idx or {name.lower(): idx for idx, name in enumerate(EXPANDED_OBJECT_CLASSES)}
+
+    top_item = None
+    max_conf = -1.0
+    for item in items:
+        conf = float(item["confidence"])
+        cid = item.get("cls_idx")
+        if cid is None:
+            cid = lookup.get(str(item["class_name"]).lower().strip(), -1)
+        if 0 <= int(cid) < 251:
+            vec[int(cid)] = max(vec[int(cid)], conf)
+        if conf > max_conf:
+            max_conf = conf
+            top_item = item
+
+    if top_item is not None:
+        x1, y1, x2, y2 = top_item["bbox_xyxy"]
+        cx = float((x1 + x2) / (2.0 * float(w_img)))
+        cy = float((y1 + y2) / (2.0 * float(h_img)))
+        area = float(max(0.0, (x2 - x1) * (y2 - y1)) / float(w_img * h_img))
+        corridor = float(max(0.0, 1.0 - abs(cx - 0.5) / 0.4))
+        vec[251:256] = np.array([cx, cy, area, corridor, float(max_conf)], dtype=np.float32)
+
+    return vec
+
+
 class VisionDetectorV2:
     """Expanded Open-Vocabulary Vision Detector using YOLO-World v2.
 
-    Recognizes 220+ categories, tracks objects across frames, calculates
-    perspective depth and looming rates, and outputs a 128-D multimodal feature vector.
+    Recognizes 251 categories, performs category-calibrated filtering and
+    specificity-aware synonym NMS, tracks objects with ByteTrack-style
+    two-stage association and EMA smoothing, and preserves both 128-D and
+    256-D multimodal fusion contracts.
     """
 
     def __init__(
         self,
         weights: str | Path = "yolov8s-worldv2.pt",
         device: str = "cpu",
-        confidence: float = 0.25,
-        iou: float = 0.45,
+        confidence: float | None = None,
+        iou: float | None = None,
         categories: list[str] | None = None,
+        config_path: str | Path | None = None,
     ):
         path = Path(weights)
         try:
+            os.environ.setdefault("YOLO_CONFIG_DIR", str((ROOT / "artifacts" / "vision" / ".ultralytics")))
             from ultralytics import YOLO
         except ImportError as exc:
             raise RuntimeError("Ultralytics required for Vision V2 detector") from exc
 
+        cfg = load_vision_config(config_path)
+        v2_cfg = cfg.get("profiles", {}).get("v2", {})
+        t_cfg = cfg.get("tracking", {})
+        d_cfg = cfg.get("depth_estimation", {})
+        h_cfg = cfg.get("hazard_scoring", {})
+        s_cfg = h_cfg.get("spatial_hysteresis", {})
+        syn_cfg = cfg.get("synonym_nms", {})
+
+        self.config = cfg
         self.device = device
-        self.confidence = confidence
-        self.iou = iou
-        self.categories = categories or EXPANDED_OBJECT_CLASSES
+        self.input_size = int(v2_cfg.get("input_size", cfg.get("model", {}).get("input_size", 640)))
+        self.confidence = float(
+            confidence if confidence is not None else v2_cfg.get("confidence_threshold", 0.25)
+        )
+        self.iou = float(iou if iou is not None else v2_cfg.get("iou_threshold", 0.45))
 
-        # Save class dictionary for provenance
-        CLASSES_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with open(CLASSES_JSON_PATH, "w", encoding="utf-8") as f:
-            json.dump({
-                "count": len(self.categories),
-                "classes": self.categories,
-                "framework": "ultralytics-yolo-worldv2",
-                "model_size": "small",
-            }, f, indent=2)
+        if categories is not None:
+            self.categories = list(categories)
+        elif CLASSES_JSON_PATH.is_file():
+            with open(CLASSES_JSON_PATH, "r", encoding="utf-8") as f:
+                loaded_classes = json.load(f).get("classes")
+            self.categories = list(loaded_classes) if loaded_classes else list(EXPANDED_OBJECT_CLASSES)
+        else:
+            self.categories = list(EXPANDED_OBJECT_CLASSES)
+            CLASSES_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+            with open(CLASSES_JSON_PATH, "w", encoding="utf-8") as f:
+                json.dump({
+                    "count": len(self.categories),
+                    "classes": self.categories,
+                    "framework": "ultralytics-yolo-worldv2",
+                    "model_size": "small",
+                }, f, indent=2)
 
-        # Initialize model
+        self._class_to_idx = {name.lower().strip(): idx for idx, name in enumerate(self.categories)}
+        self._filter_cfg = cfg.get("filtering", {})
+        self._category_thresholds = build_category_threshold_lookup(cfg, base_confidence=self.confidence)
+        self._predict_conf = min(
+            [self.confidence] + [v for v in self._category_thresholds.values()]
+        ) if self._category_thresholds else self.confidence
+
         weights_target = path if path.is_file() else "yolov8s-worldv2.pt"
         self.model = YOLO(str(weights_target))
         self.model.set_classes(self.categories)
 
-        # State tracking
-        self._tracks: list[tuple[tuple[float, float, float, float], str, int, float, float, int]] = []
-        self._next_track = 0
-        self.depth_estimator = RelativeDepthEstimator()
-        self.hazard_scorer = VisionHazardScorer(min_confidence=confidence)
+        self.synonym_nms = SynonymGroupNMS(
+            groups=syn_cfg.get("groups", []),
+            iou_threshold=float(syn_cfg.get("iou_threshold", 0.70)),
+            confidence_margin=float(syn_cfg.get("confidence_margin", 0.15)),
+            enabled=bool(syn_cfg.get("enabled", True)),
+        )
 
-    def infer(self, frame: np.ndarray, timestamp: float | None = None) -> tuple[list[Detection], ModelEvent, Any]:
-        now = time.time() if timestamp is None else timestamp
+        trim_pcts = d_cfg.get("trim_percentiles", [20.0, 80.0])
+        self.depth_estimator = RelativeDepthEstimator(
+            horizon_ratio=float(d_cfg.get("horizon_ratio", 0.40)),
+            interior_crop_ratio=float(d_cfg.get("interior_crop_ratio", 0.50)),
+            trim_percentiles=(float(trim_pcts[0]), float(trim_pcts[1])),
+        )
+        self.hazard_scorer = VisionHazardScorer(
+            immediate_threshold=float(h_cfg.get("immediate_threshold", 0.68)),
+            caution_threshold=float(h_cfg.get("caution_threshold", 0.42)),
+            min_confidence=self.confidence,
+            min_hits=int(h_cfg.get("min_hits", t_cfg.get("min_hits", 2))),
+            ground_hazard_min_y_ratio=float(self._filter_cfg.get("ground_hazard_min_y_ratio", 0.40)),
+        )
+        self.v2_hazard_engine = ContextualHazardEngineV2(
+            critical_threshold=float(h_cfg.get("critical_threshold_v2", 0.72)),
+            warning_threshold=float(h_cfg.get("warning_threshold_v2", 0.50)),
+            caution_threshold=float(h_cfg.get("caution_threshold_v2", 0.30)),
+            min_confidence=self.confidence,
+            min_hits=int(h_cfg.get("min_hits", t_cfg.get("min_hits", 2))),
+            ground_hazard_min_y_ratio=float(self._filter_cfg.get("ground_hazard_min_y_ratio", 0.40)),
+        )
+        self.zone_tracker = SpatialZoneTracker(
+            left_boundary=float(s_cfg.get("left_boundary", 1.0 / 3.0)),
+            right_boundary=float(s_cfg.get("right_boundary", 2.0 / 3.0)),
+            margin=float(s_cfg.get("margin", 0.04)),
+        )
+        self.tracker = ByteTrackStyleTracker(
+            iou_threshold=float(t_cfg.get("iou_threshold", 0.30)),
+            high_conf_threshold=float(t_cfg.get("high_conf_threshold", 0.35)),
+            low_conf_threshold=float(t_cfg.get("low_conf_threshold", 0.15)),
+            max_age_seconds=float(t_cfg.get("max_age_seconds", 1.0)),
+            max_lost_frames=int(t_cfg.get("max_lost_frames", 5)),
+            min_hits=int(t_cfg.get("min_hits", 2)),
+            ema_alpha=float(t_cfg.get("ema_alpha", 0.60)),
+            depth_ema_alpha=float(t_cfg.get("depth_ema_alpha", 0.50)),
+            zone_tracker=self.zone_tracker,
+        )
+        self.last_feature_256: np.ndarray = np.zeros(256, dtype=np.float32)
+
+    def reset_tracker(self) -> None:
+        """Reset all ephemeral temporal track state between independent streams."""
+        self.tracker.reset()
+
+    def infer(
+        self,
+        frame: np.ndarray,
+        timestamp: float | None = None,
+        depth_map: np.ndarray | None = None,
+    ) -> tuple[list[Detection], ModelEvent, Any]:
+        now = time.time() if timestamp is None else float(timestamp)
         start = time.perf_counter()
 
         result = self.model.predict(
             frame,
             device=self.device,
-            conf=self.confidence,
+            conf=self._predict_conf,
             iou=self.iou,
+            imgsz=self.input_size,
             verbose=False,
         )[0]
 
         boxes = result.boxes
-        dets: list[Detection] = []
         h, w = frame.shape[:2]
 
-        # 128-D multimodal feature vector
-        vector = np.zeros(128, dtype=np.float32)
+        raw_items: list[dict[str, Any]] = []
+        if boxes is not None and len(boxes) > 0:
+            xyxy_arr = boxes.xyxy.detach().cpu().numpy().astype(float)
+            cls_arr = boxes.cls.detach().cpu().numpy().astype(int)
+            conf_arr = boxes.conf.detach().cpu().numpy().astype(float)
+            for i in range(len(boxes)):
+                cls_idx = int(cls_arr[i])
+                class_name = self.categories[cls_idx] if cls_idx < len(self.categories) else f"object_{cls_idx}"
+                coords = (
+                    float(xyxy_arr[i, 0]),
+                    float(xyxy_arr[i, 1]),
+                    float(xyxy_arr[i, 2]),
+                    float(xyxy_arr[i, 3]),
+                )
+                raw_items.append({
+                    "cls_idx": cls_idx,
+                    "class_name": class_name,
+                    "confidence": float(conf_arr[i]),
+                    "bbox_xyxy": coords,
+                })
 
-        for i in range(len(boxes)):
-            xyxy = boxes.xyxy[i].detach().cpu().numpy().astype(float)
-            cls_idx = int(boxes.cls[i].item())
-            conf = float(boxes.conf[i].item())
-            class_name = self.categories[cls_idx] if cls_idx < len(self.categories) else f"object_{cls_idx}"
-            coords = (float(xyxy[0]), float(xyxy[1]), float(xyxy[2]), float(xyxy[3]))
-            dets.append(Detection(class_name, conf, coords, now))
+        filtered_items, filtered_count = filter_detections(
+            raw_items,
+            (h, w),
+            category_thresholds=self._category_thresholds,
+            default_confidence=self.confidence,
+            filter_cfg=self._filter_cfg,
+        )
+        dedup_items, synonym_suppressed = self.synonym_nms.suppress(filtered_items)
 
-            # Feature projection: map 225 classes into the first 80 feature bins via modular projection
-            vector[cls_idx % 80] += conf
+        track_results = self.tracker.update(
+            dedup_items,
+            timestamp=now,
+            frame_shape=(h, w),
+            depth_fn=lambda box, shape, cls_n: self.depth_estimator.estimate_proximity(
+                box, shape, cls_n, depth_map=depth_map
+            ),
+        )
 
-            # Geometric coordinates and confidence statistics
-            cx = (xyxy[0] + xyxy[2]) / (2.0 * w)
-            cy = (xyxy[1] + xyxy[3]) / (2.0 * h)
-            area = max(0.0, (xyxy[2] - xyxy[0]) * (xyxy[3] - xyxy[1]) / (w * h))
-            vector[80:84] += np.array([cx, cy, area, conf], dtype=np.float32) / max(len(boxes), 1)
-
-        # Tracking and relative depth estimation
-        next_tracks = []
-        used = set()
+        dets: list[Detection] = []
         scored_hazards: list[ScoredHazard] = []
+        v2_scored_list = []
+        vector = np.zeros(128, dtype=np.float32)
+        labels_payload: list[dict[str, Any]] = []
+        num_kept = max(len(dedup_items), 1)
+        smoothed_items_for_256: list[dict[str, Any]] = []
 
-        for detection in dets:
-            best_iou = 0.3
-            best_match = None
-            for old_bbox, old_class, track_id, old_time, old_depth, old_age in self._tracks:
-                if track_id in used or old_class != detection.class_name or (now - old_time) > 1.0:
-                    continue
-                x1 = max(old_bbox[0], detection.bbox_xyxy[0])
-                y1 = max(old_bbox[1], detection.bbox_xyxy[1])
-                x2 = min(old_bbox[2], detection.bbox_xyxy[2])
-                y2 = min(old_bbox[3], detection.bbox_xyxy[3])
-                inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
-                a = max(0.0, old_bbox[2] - old_bbox[0]) * max(0.0, old_bbox[3] - old_bbox[1])
-                b = max(0.0, detection.bbox_xyxy[2] - detection.bbox_xyxy[0]) * max(0.0, detection.bbox_xyxy[3] - detection.bbox_xyxy[1])
-                overlap = inter / max(a + b - inter, 1e-9)
-                if overlap > best_iou:
-                    best_iou = overlap
-                    best_match = (track_id, old_depth, old_time, old_age)
-
-            rel_depth = self.depth_estimator.estimate_proximity(detection.bbox_xyxy, (h, w), detection.class_name)
-            detection.relative_depth = rel_depth
-
-            if best_match is not None:
-                track_id, prev_depth, prev_time, prev_age = best_match
-                dt = max(1e-3, now - prev_time)
-                delta_d = (rel_depth - prev_depth) / dt
-                age = prev_age + 1
-            else:
-                track_id = self._next_track
-                self._next_track += 1
-                delta_d = 0.0
-                age = 1
-
-            detection.track_id = track_id
-            detection.delta_depth = delta_d
-            detection.track_age_frames = age
-            used.add(track_id)
-
-            cue = self.camera_horizontal_cue(detection, w)
-            hazard = self.hazard_scorer.score_detection(
-                class_name=detection.class_name,
-                confidence=detection.confidence,
-                relative_depth=rel_depth,
-                delta_depth=delta_d,
-                horizontal_cue=cue,
-                track_age_frames=age,
-                track_id=track_id,
+        for item, tr in zip(dedup_items, track_results):
+            cls_idx = int(item["cls_idx"])
+            conf = float(item["confidence"])
+            box = tr.smoothed_bbox
+            det = Detection(
+                class_name=item["class_name"],
+                confidence=conf,
+                bbox_xyxy=box,
+                timestamp=now,
+                track_id=tr.track_id,
+                relative_depth=tr.relative_depth,
+                delta_depth=tr.delta_depth,
+                track_age_frames=tr.track_age_frames,
             )
-            detection.hazard_score = hazard.hazard_score
-            detection.hazard_level = hazard.hazard_level
+
+            hazard = self.hazard_scorer.score_detection(
+                class_name=det.class_name,
+                confidence=det.confidence,
+                relative_depth=tr.relative_depth,
+                delta_depth=tr.delta_depth,
+                horizontal_cue=tr.horizontal_cue,
+                track_age_frames=tr.track_age_frames,
+                track_id=tr.track_id,
+                bbox_xyxy=box,
+                frame_dims=(h, w),
+                looming_rate=tr.looming_rate,
+            )
+            v2_hazard = self.v2_hazard_engine.score_detection(
+                class_name=det.class_name,
+                confidence=det.confidence,
+                bbox_xyxy=box,
+                frame_dims=(h, w),
+                relative_proximity=tr.relative_depth,
+                looming_rate=tr.looming_rate,
+                track_age_frames=tr.track_age_frames,
+                track_id=tr.track_id,
+                lateral_velocity=tr.lateral_velocity,
+            )
+            det.hazard_score = hazard.hazard_score
+            det.hazard_level = hazard.hazard_level
+            dets.append(det)
             scored_hazards.append(hazard)
+            v2_scored_list.append(v2_hazard)
 
-            next_tracks.append((detection.bbox_xyxy, detection.class_name, track_id, now, rel_depth, age))
+            # Preserved 128-D runtime feature projection
+            vector[cls_idx % 80] += conf
+            cx = (box[0] + box[2]) / (2.0 * max(w, 1))
+            cy = (box[1] + box[3]) / (2.0 * max(h, 1))
+            area = max(0.0, (box[2] - box[0]) * (box[3] - box[1]) / max(float(w * h), 1.0))
+            vector[80:84] += np.array([cx, cy, area, conf], dtype=np.float32) / num_kept
 
-        self._tracks = next_tracks
+            smoothed_items_for_256.append({
+                "cls_idx": cls_idx,
+                "class_name": det.class_name,
+                "confidence": conf,
+                "bbox_xyxy": box,
+            })
 
-        # Normalize the first 80 histogram bins
-        if len(boxes):
+            labels_payload.append({
+                "class": det.class_name,
+                "confidence": det.confidence,
+                "bbox_xyxy": det.bbox_xyxy,
+                "track_id": det.track_id,
+                "track_age_frames": det.track_age_frames,
+                "confirmed": tr.confirmed,
+                "relative_depth": det.relative_depth,
+                "delta_depth": det.delta_depth,
+                "looming_rate": tr.looming_rate,
+                "lateral_velocity": tr.lateral_velocity,
+                "hazard_score": det.hazard_score,
+                "hazard_level": det.hazard_level,
+                "v2_hazard_tier": v2_hazard.hazard_tier,
+                "v2_hazard_scenario": v2_hazard.scenario,
+                "v2_hazard_score": v2_hazard.hazard_score,
+                "ttc_sec": v2_hazard.time_to_collision_sec,
+                "horizontal_cue": tr.horizontal_cue,
+            })
+
+        if dedup_items:
             vector[:80] /= max(float(vector[:80].sum()), 1e-6)
 
-        # Contextual summary statistics in bins 84..90
-        vector[84] = max((h.hazard_score for h in scored_hazards), default=0.0)
+        vector[84] = max((h_item.hazard_score for h_item in scored_hazards), default=0.0)
         vector[85] = float(len(dets)) / 20.0
-        vector[86] = sum(1 for h in scored_hazards if h.relative_depth > 0.6) / max(len(dets), 1)
+        vector[86] = sum(1 for h_item in scored_hazards if h_item.relative_depth > 0.6) / max(len(dets), 1)
 
-        latency = (time.perf_counter() - start) * 1000
+        self.last_feature_256 = build_v2_feature_vector(
+            smoothed_items_for_256,
+            (h, w),
+            class_to_idx=self._class_to_idx,
+        )
 
-        labels_payload = [
-            {
-                "class": d.class_name,
-                "confidence": d.confidence,
-                "bbox_xyxy": d.bbox_xyxy,
-                "track_id": d.track_id,
-                "relative_depth": d.relative_depth,
-                "delta_depth": d.delta_depth,
-                "hazard_score": d.hazard_score,
-                "hazard_level": d.hazard_level,
-                "horizontal_cue": self.camera_horizontal_cue(d, w),
-            }
-            for d in dets
-        ]
+        latency = (time.perf_counter() - start) * 1000.0
 
         severity_rank = {"immediate_attention": 4, "caution": 3, "informational": 2, "none": 1}
         highest_hazard = max(
-            (h.hazard_level for h in scored_hazards),
+            (h_item.hazard_level for h_item in scored_hazards),
             key=lambda lvl: severity_rank.get(lvl, 0),
             default="none",
+        )
+        v2_rank = {"CRITICAL": 4, "WARNING": 3, "CAUTION": 2, "INFO": 1}
+        highest_v2_tier = max(
+            (vh.hazard_tier for vh in v2_scored_list),
+            key=lambda t: v2_rank.get(t, 0),
+            default="INFO",
         )
 
         metadata = {
             "tracked_objects_count": len(dets),
-            "max_hazard_score": max((h.hazard_score for h in scored_hazards), default=0.0),
+            "confirmed_tracks_count": sum(1 for tr in track_results if tr.confirmed),
+            "filtered_out_count": filtered_count,
+            "synonym_duplicates_suppressed": synonym_suppressed,
+            "max_hazard_score": max((h_item.hazard_score for h_item in scored_hazards), default=0.0),
             "highest_hazard_level": highest_hazard,
-            "urgent_hazards": [h.rationale for h in scored_hazards if h.hazard_level == "immediate_attention"],
+            "highest_v2_tier": highest_v2_tier,
+            "urgent_hazards": [
+                h_item.rationale for h_item in scored_hazards if h_item.hazard_level == "immediate_attention"
+            ],
             "supported_vocabulary_size": len(self.categories),
+            "v2_feature_dim": 256,
         }
 
         event = ModelEvent(

@@ -1,0 +1,156 @@
+{
+  "checkpoint": "artifacts\\fusion\\fusion.pt",
+  "training_examples": 12,
+  "validation_examples": 6,
+  "test_examples": 6,
+  "best_validation_loss": 5.560699939727783,
+  "alert_type_distribution_over_windows": {
+    "none": 0,
+    "informational": 6,
+    "caution": 12,
+    "urgent": 6
+  },
+  "recording_split": {
+    "train": [
+      "session-multimodal-01",
+      "session-multimodal-04"
+    ],
+    "validation": [
+      "session-multimodal-02"
+    ],
+    "test": [
+      "session-multimodal-03"
+    ]
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.420496642589569,
+      "validation_loss": 5.560699939727783,
+      "alert_accuracy": 0.0
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.155295968055725,
+      "validation_loss": 6.261834621429443,
+      "alert_accuracy": 0.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.9531270265579224,
+      "validation_loss": 6.476764678955078,
+      "alert_accuracy": 0.0
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.8641028702259064,
+      "validation_loss": 6.8067803382873535,
+      "alert_accuracy": 0.0
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.8494530916213989,
+      "validation_loss": 7.292226791381836,
+      "alert_accuracy": 0.0
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.875320553779602,
+      "validation_loss": 7.832400321960449,
+      "alert_accuracy": 0.0
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.8469732105731964,
+      "validation_loss": 8.303110122680664,
+      "alert_accuracy": 0.0
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.8784967362880707,
+      "validation_loss": 8.730831146240234,
+      "alert_accuracy": 0.0
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.8401997685432434,
+      "validation_loss": 9.040090560913086,
+      "alert_accuracy": 0.0
+    }
+  ],
+  "heldout_test": {
+    "examples": 6,
+    "priority_mae": 0.4171642941236496,
+    "confidence_mae": 0.3451635539531708,
+    "alert_accuracy": 0.0,
+    "alert_report": {
+      "none": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 0.0
+      },
+      "informational": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 0.0
+      },
+      "caution": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 0.0
+      },
+      "urgent": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 6.0
+      },
+      "accuracy": 0.0,
+      "macro avg": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 6.0
+      },
+      "weighted avg": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 6.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        6,
+        0
+      ]
+    ]
+  },
+  "manifest_sha256": "2b57cc071fabc410476771b8b4d3e58e041fde03f33b3fcfbedd3bd364d617f2",
+  "seed": 42,
+  "duration_seconds": 0.5775300999994215,
+  "note": "Held-out metrics depend on independent reviewed annotations; the window count can exceed the number of independent recording groups."
+}

@@ -1,0 +1,92 @@
+{
+  "hardware": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "cpu_processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "cpu_cores_logical": 12,
+    "cpu_cores_physical": 6,
+    "cuda_available": false,
+    "gpu_device": "N/A (CPU-only execution environment)",
+    "note": "CUDA is unavailable on this host. All metrics are empirically measured CPU execution values. No estimated GPU numbers are presented."
+  },
+  "benchmarks": {
+    "vision_v1_yolov8n": {
+      "mean_ms": 62.82416999995348,
+      "p50_ms": 60.61139999997067,
+      "p95_ms": 73.5658749999743,
+      "p99_ms": 79.15181499992968,
+      "min_ms": 57.94879999984914,
+      "max_ms": 80.54829999991853,
+      "fps_throughput": 15.917440692025703
+    },
+    "vision_v2_yoloworld": {
+      "mean_ms": 174.915230000056,
+      "p50_ms": 172.22830000002887,
+      "p95_ms": 191.09440500005803,
+      "p99_ms": 191.61608100012018,
+      "min_ms": 163.59160000001793,
+      "max_ms": 191.7465000001357,
+      "fps_throughput": 5.717055055752891
+    },
+    "gesture_v1_lstm": {
+      "mean_ms": 1.3272000000029038,
+      "p50_ms": 1.0144500000706103,
+      "p95_ms": 2.0206150000149163,
+      "p99_ms": 5.112523000166215,
+      "min_ms": 0.9006999998746323,
+      "max_ms": 5.885500000204047,
+      "fps_throughput": 753.4659433377125
+    },
+    "gesture_v2_temporal": {
+      "mean_ms": 1.232800000025236,
+      "p50_ms": 1.1516500001107488,
+      "p95_ms": 1.537635000113369,
+      "p99_ms": 1.6688870000325549,
+      "min_ms": 1.074499999958789,
+      "max_ms": 1.7017000000123517,
+      "fps_throughput": 811.1615833708059
+    },
+    "audio_panns_cnn14": {
+      "mean_ms": 62.398433333328285,
+      "p50_ms": 59.889500000053886,
+      "p95_ms": 81.66860000001179,
+      "p99_ms": 83.60452000000805,
+      "min_ms": 43.21729999992385,
+      "max_ms": 84.08850000000712,
+      "fps_throughput": 16.02604338891117
+    },
+    "fusion_transformer": {
+      "mean_ms": 2.8175350000196886,
+      "p50_ms": 2.9616000000487475,
+      "p95_ms": 3.267225000092822,
+      "p99_ms": 3.644565000133752,
+      "min_ms": 2.26040000006833,
+      "max_ms": 3.7389000001439854,
+      "fps_throughput": 354.9201695783769
+    },
+    "pipeline_e2e_v1": {
+      "mean_ms": 68.50053000000571,
+      "p50_ms": 69.5746499999359,
+      "p95_ms": 71.81042000008802,
+      "p99_ms": 72.82720400009111,
+      "min_ms": 62.55400000009104,
+      "max_ms": 73.08140000009189,
+      "fps_throughput": 14.598427194649686
+    },
+    "pipeline_e2e_v2": {
+      "mean_ms": 171.2115199999971,
+      "p50_ms": 170.7504499999004,
+      "p95_ms": 178.05884999993395,
+      "p99_ms": 180.09176999991723,
+      "min_ms": 162.6408999998148,
+      "max_ms": 180.59999999991305,
+      "fps_throughput": 5.840728474345751
+    }
+  },
+  "tradeoff_analysis": {
+    "vision_latency_multiplier": "2.78x",
+    "gesture_latency_multiplier": "0.93x",
+    "pipeline_e2e_latency_multiplier": "2.50x",
+    "pipeline_fps_drop": "14.6 FPS -> 5.8 FPS",
+    "memory_footprint_rss_mb": 1055.20703125
+  }
+}

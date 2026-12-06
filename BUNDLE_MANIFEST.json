@@ -1,0 +1,1745 @@
+{
+  "bundle_name": "ainak_v2_colab_starter_bundle_v2.zip",
+  "version": "2.0.0",
+  "description": "Complete production asset bundle for AI AINAK V2 Google Colab Demonstration Suite",
+  "total_files": 248,
+  "total_uncompressed_bytes": 372841045,
+  "assets": [
+    {
+      "relative_path": "checkpoints/vision/best.pt",
+      "size_bytes": 25923032,
+      "sha256": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+      "required": true,
+      "description": "V2 Vision YOLO-World v2 Small (251 classes)"
+    },
+    {
+      "relative_path": "checkpoints/gesture/best.pt",
+      "size_bytes": 1084041,
+      "sha256": "ce9b4b787ef1678c439d2a2e8176d8b287736f09e9cf9e065125ef32190669a6",
+      "required": true,
+      "description": "V2 Gesture GestureTemporalNet (2-Layer LSTM, 25 classes)"
+    },
+    {
+      "relative_path": "checkpoints/fusion/best.pt",
+      "size_bytes": 2447169,
+      "sha256": "2c1beaca8b05b6f11038f23d34be8f03ae609fd8c4d6e45a9318f3fda964a88b",
+      "required": true,
+      "description": "V2 Multimodal Fusion Transformer (608k parameters)"
+    },
+    {
+      "relative_path": "checkpoints/fusion_v1/fusion.pt",
+      "size_bytes": 2396290,
+      "sha256": "49aead8f88b731f728d96ce73481c6aa6fc6f3afbf2d2544f7be4ef05c978adb",
+      "required": true,
+      "description": "V1 Baseline Multimodal Transformer"
+    },
+    {
+      "relative_path": "checkpoints/audio/Cnn14_mAP=0.431.pth",
+      "size_bytes": 327428481,
+      "sha256": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31",
+      "required": true,
+      "description": "PANNs CNN14 AudioSet Pretrained Backbone (327 MB)"
+    },
+    {
+      "relative_path": "checkpoints/audio/downstream_mlp.pt",
+      "size_bytes": 2165719,
+      "sha256": "0ec51e895c1483fc720a146a9a669bccf7bfc5505fb1af149c09563149e879a6",
+      "required": true,
+      "description": "AudioMLP Downstream Classifier (50 ESC-50 classes)"
+    },
+    {
+      "relative_path": "checkpoints/media_pipe/pose_landmarker_lite.task",
+      "size_bytes": 5777746,
+      "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+      "required": true,
+      "description": "MediaPipe BlazePose Lite Model"
+    },
+    {
+      "relative_path": "checkpoints/hazard/hazard_policy_v2.json",
+      "size_bytes": 1619,
+      "sha256": "d7ee4da982bcbd093cb25e58fa2cfa090f30638619fb11076d283cfc91504481",
+      "required": true,
+      "description": "V2 Contextual Hazard Policy Rules"
+    },
+    {
+      "relative_path": "checkpoints/vision/yolo_world_classes.json",
+      "size_bytes": 4493,
+      "sha256": "6ded8862984e7ece813581cec263939caadf05ddc26a712fa93c114595227db3",
+      "required": true,
+      "description": "251 Assistive Navigation Class Vocabulary"
+    },
+    {
+      "relative_path": "checkpoints/gesture/label_map.json",
+      "size_bytes": 1582,
+      "sha256": "34ea85daf9c3bec9187d1190060c287c56fdda12257a3a8ebcdd599bb8835fc2",
+      "required": true,
+      "description": "25 Gesture Class Label Map"
+    },
+    {
+      "relative_path": "datasets/recordings/session-multimodal-01/video.mp4",
+      "size_bytes": 2300370,
+      "sha256": "a1f4165ed547716ad66b4af180a937679b8f1e7c21ba6637440b730e543e6f5e",
+      "required": true,
+      "description": "Demonstration Video Recording"
+    },
+    {
+      "relative_path": "datasets/recordings/session-multimodal-01/audio.wav",
+      "size_bytes": 224044,
+      "sha256": "ed664139df8cebc14a6d5b94273a0fd5330ea1c08d495d1ccd9f3f0293260c92",
+      "required": true,
+      "description": "Demonstration 32 kHz Audio Track"
+    },
+    {
+      "relative_path": "datasets/recordings/session-multimodal-01/recording.json",
+      "size_bytes": 837,
+      "sha256": "618f521e1c6008f3cf845ddf8f7a3dda35b6b0794fc218100b123954ef187a2d",
+      "required": true,
+      "description": "Recording Metadata"
+    },
+    {
+      "relative_path": "datasets/recordings/session-multimodal-01/aligned.jsonl",
+      "size_bytes": 89531,
+      "sha256": "cf8447262c591f75953ca02078693b7688ef1c581bea2ba577577c66cdbcda22",
+      "required": true,
+      "description": "Frame-level Multimodal Alignment Log"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/gesture_manifest_v2.csv",
+      "size_bytes": 191163,
+      "sha256": "1ba8c46e7714c085d621185f23be072e0b40360eb9711279d4e686080aca8c4d",
+      "required": true,
+      "description": "Gesture Dataset Manifest v2"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/dataset_metadata.json",
+      "size_bytes": 1072,
+      "sha256": "b1f970e777fffde653f5e971c8c75de4b7da8e43c2eb4c51289da8ecd21d64a4",
+      "required": true,
+      "description": "V2 Fusion Dataset Metadata"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/manifests/aligned_manifest_v2.jsonl",
+      "size_bytes": 152674,
+      "sha256": "97aa91ac3ca48699c29974383cc3b26ef7951131fea0bf337b69086738f0c764",
+      "required": true,
+      "description": "V2 Aligned Multimodal Manifest"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/splits/train_val_test_split.json",
+      "size_bytes": 12878,
+      "sha256": "d5ea627f4f0dfa05c452d5c9067c9eb66b4cd5234242b83179d19dcedec5d66f",
+      "required": true,
+      "description": "Train/Val/Test Splits Definition"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_call_someone_00.npy",
+      "size_bytes": 12800,
+      "sha256": "fdad967312748ab68688bd58a4deb9aa4d90221dda250d195cc7ea7f4eae36be",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_call_someone_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_call_someone_01.npy",
+      "size_bytes": 12800,
+      "sha256": "a8d5be136804d6d1d8eba151fe5401b3a9cd07b8037e4b110faf242edff457ce",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_call_someone_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_call_someone_02.npy",
+      "size_bytes": 12800,
+      "sha256": "25a0a811c188055db8ef5ca73ee0a3051a7ae5d72448782839c50d5a851ae794",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_call_someone_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_call_someone_03.npy",
+      "size_bytes": 12800,
+      "sha256": "83a7d755ea08610fdee74f2f6f52475f87468720301a845580f84f9cfd0452f1",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_call_someone_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_call_someone_04.npy",
+      "size_bytes": 12800,
+      "sha256": "5ccc7d85ca5b412d0976560d543f6c7c4f1bcaca148ae015a148a4936153b6ea",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_call_someone_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_call_someone_05.npy",
+      "size_bytes": 12800,
+      "sha256": "e7c183493d5a483c018f4e4c4ad5ce96bef6c2203f82366d1b5e16d5aa003461",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_call_someone_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_call_someone_06.npy",
+      "size_bytes": 12800,
+      "sha256": "4c7b13e6d75cac228ed8f9954385cf2327b144f35324c93def957f510aae0415",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_call_someone_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_call_someone_07.npy",
+      "size_bytes": 12800,
+      "sha256": "486aa8628df562ca734b5cde16643d12dcc4405d904818919ddebf252dcfb35d",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_call_someone_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_come_here_00.npy",
+      "size_bytes": 12800,
+      "sha256": "74b2f6b958302c651a25c6ab9b384525de587267161df33d7c77b45c5af9c21f",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_come_here_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_come_here_01.npy",
+      "size_bytes": 12800,
+      "sha256": "9f0abec0b29067eec9d304d383e7aa1f06a40a40c061c44da05ffc2abe208fc8",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_come_here_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_come_here_02.npy",
+      "size_bytes": 12800,
+      "sha256": "34974063b7541287153149446d1352753d562b722a2a87e17740a4f03e17698b",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_come_here_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_come_here_03.npy",
+      "size_bytes": 12800,
+      "sha256": "a69861c17f427cb0692bd2d60e7d98ea7e858ca17e1cca448f326c768f1d0295",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_come_here_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_come_here_04.npy",
+      "size_bytes": 12800,
+      "sha256": "74924750d0af70c99fc4797b5568bb0bbaca239b71adba7dcf98d65bdbd141f4",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_come_here_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_come_here_05.npy",
+      "size_bytes": 12800,
+      "sha256": "81710e3146fc0225bca4eb2d489fa08d0b9f72b7a0032d85b337c88b037ff778",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_come_here_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_come_here_06.npy",
+      "size_bytes": 12800,
+      "sha256": "45da8e9dca44c065a3b47f1a70411c3f35971275bea1d57ffb682609c71fcdac",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_come_here_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_come_here_07.npy",
+      "size_bytes": 12800,
+      "sha256": "4a2a1e1788fd54ed35e64b4c2b0f36673cc41e737031364e23d6b6dc339d09ec",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_come_here_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_emergency_00.npy",
+      "size_bytes": 12800,
+      "sha256": "11048943770a16330fa3b3da453592227e5bd27433cbd21db081a7b95d36340a",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_emergency_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_emergency_01.npy",
+      "size_bytes": 12800,
+      "sha256": "49cd02a17cb01e1b684e4aed916447fe4825d0efd033aa91232638b30f79e3fb",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_emergency_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_emergency_02.npy",
+      "size_bytes": 12800,
+      "sha256": "d957bf5acb03e4ee9c66e1ebcc2b7eca0027304d6ef1e4e1cd161624ed55a494",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_emergency_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_emergency_03.npy",
+      "size_bytes": 12800,
+      "sha256": "700b41999d345903df7b1e291aae780aaba6a67f690ef0d4e6dfac7ce30944e0",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_emergency_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_emergency_04.npy",
+      "size_bytes": 12800,
+      "sha256": "0716a9538f6c28261d56f4a48c2b7fc895340a999b2a00e81973166fd926bb74",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_emergency_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_emergency_05.npy",
+      "size_bytes": 12800,
+      "sha256": "64fa7f097f6c1979c221b1ce659452baa205ce587dc67f0953cb05b8d4d0b21f",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_emergency_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_emergency_06.npy",
+      "size_bytes": 12800,
+      "sha256": "269def299e132f8b7eb0e332cda7eeff5bd45d1a123e9bd02ccdf4389c15a389",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_emergency_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_emergency_07.npy",
+      "size_bytes": 12800,
+      "sha256": "507218fb68c31b40b9699181c099289bc292e44700df0de13598d7f6af838ffe",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_emergency_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_fist_00.npy",
+      "size_bytes": 12800,
+      "sha256": "ace1ed6e91a01cecf86646594a7762b2c5168eb262b4596f43802e9d6e89900d",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_fist_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_fist_01.npy",
+      "size_bytes": 12800,
+      "sha256": "a371971e959677f2cd7306aac25a95ed811db22b1af023438d3ebd4289922af8",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_fist_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_fist_02.npy",
+      "size_bytes": 12800,
+      "sha256": "f7ed962084f7b08ea7ed0fde80bd203b9fb1d626545e6c9b7117b367585db5f2",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_fist_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_fist_03.npy",
+      "size_bytes": 12800,
+      "sha256": "06cc21bdd5d857aa13ee262a31635baf1617c6318a50866b05ba94f8ba4fbbdd",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_fist_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_fist_04.npy",
+      "size_bytes": 12800,
+      "sha256": "446cacd43dd0c88ac19d075279308e78ecb7b21914bafdf9f884f55608a88a66",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_fist_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_fist_05.npy",
+      "size_bytes": 12800,
+      "sha256": "3f8bd02d7fd7b796cba1e20f14a37e0858b7a87055b6069c0608dc9a9814d057",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_fist_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_fist_06.npy",
+      "size_bytes": 12800,
+      "sha256": "448a747547e41dab172b0b5e457df45acb5735b25f930265f813c679710750d4",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_fist_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_fist_07.npy",
+      "size_bytes": 12800,
+      "sha256": "3cb609c9628ce43395a5d2ff96cf9d02e7b44cd2c2833231cef94afac80fac9f",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_fist_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_follow_me_00.npy",
+      "size_bytes": 12800,
+      "sha256": "ac3c2ad5002d0ecb33ffaef4d3f7e6fd030de686b7f3149f288710f5a8af43dd",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_follow_me_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_follow_me_01.npy",
+      "size_bytes": 12800,
+      "sha256": "0b8260a815ab065f74bae148ce74d87d647f54cb20c03d6d6baaa8c5fe00c61f",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_follow_me_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_follow_me_02.npy",
+      "size_bytes": 12800,
+      "sha256": "703a27fa74d9160fb6b8f832fed6743918a9e61656f76aaa48533a1c574e4c3d",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_follow_me_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_follow_me_03.npy",
+      "size_bytes": 12800,
+      "sha256": "e7d3f0af262549f1d891280d6d277925a8c7cc122db9304a2074cf4c74d90e1b",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_follow_me_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_follow_me_04.npy",
+      "size_bytes": 12800,
+      "sha256": "c2175eca26c033569c31b7cf3822cf53d1d8456039c63f862e3b4c22b875ff83",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_follow_me_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_follow_me_05.npy",
+      "size_bytes": 12800,
+      "sha256": "954836132dd8c907addd3034bc1819b17100d70479e3d286bd664060f456ea9b",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_follow_me_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_follow_me_06.npy",
+      "size_bytes": 12800,
+      "sha256": "0728520b189462e7adef5079799aeadc08335f9b0a7292d3e63bdc0abc034905",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_follow_me_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_follow_me_07.npy",
+      "size_bytes": 12800,
+      "sha256": "95a943fd1665e0231ae38040f435b41169a54f1d6681cc899c571b0fc61e42e2",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_follow_me_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_go_away_00.npy",
+      "size_bytes": 12800,
+      "sha256": "5681d3c04d49bdb1d127e45d2357ab9272a735f7e33a0bc07d154c34854a8958",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_go_away_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_go_away_01.npy",
+      "size_bytes": 12800,
+      "sha256": "b38d467e0c120e7c3a9097c7402b0ad48a3d7508287fa2d553bcee8becdfebcf",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_go_away_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_go_away_02.npy",
+      "size_bytes": 12800,
+      "sha256": "019b4b60b7c5ebab712dba78ae7b5a88e3c592175310397cd04f6cf0e781e35a",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_go_away_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_go_away_03.npy",
+      "size_bytes": 12800,
+      "sha256": "c2b377cf37b1c25869b943f8c9164a73a650c7dfc48e1306fb930989a3a9b97b",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_go_away_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_go_away_04.npy",
+      "size_bytes": 12800,
+      "sha256": "a33c3b3e587d45c2cafecdcc34d800ec5bb609f95ea01f2d9c420d4ab73a85d7",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_go_away_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_go_away_05.npy",
+      "size_bytes": 12800,
+      "sha256": "90041acf88933943153c8dbedb1aac9c8ed0fee116c1bdbe6698623700cfa713",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_go_away_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_go_away_06.npy",
+      "size_bytes": 12800,
+      "sha256": "fc2543a334393f9cf1c26fad3403a8abd6472c3b25f9360af5ec3879b5485b5d",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_go_away_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_go_away_07.npy",
+      "size_bytes": 12800,
+      "sha256": "6cf0ecbc06a659375569e47acafcf3bb06a09e1cd7488fcdbc4e9d89d236f304",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_go_away_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_help_00.npy",
+      "size_bytes": 12800,
+      "sha256": "d439646f06665c2c7564e823fec2cbc91f56fafab4a670e02b24096475a8594d",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_help_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_help_01.npy",
+      "size_bytes": 12800,
+      "sha256": "03f331062a0ce2c14d53aba2bb0660d002d686f13327f2040312001f36a83099",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_help_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_help_02.npy",
+      "size_bytes": 12800,
+      "sha256": "ca44215950b76866705cfa1c86d46d77ae9dbb41394ddd291f1dbef9a62a58de",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_help_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_help_03.npy",
+      "size_bytes": 12800,
+      "sha256": "6b7825d41ed97e1d1d8d46dc430d90c761548c6af8ffd2c0092db509f6d01332",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_help_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_help_04.npy",
+      "size_bytes": 12800,
+      "sha256": "dde209afc5e7f2bf5280b392d9f50157c581f56eb474d3fe7b0ec7d20b7be768",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_help_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_help_05.npy",
+      "size_bytes": 12800,
+      "sha256": "da38af2c22602bcaa84c1f27d023753fde1530700ef37e82566203a950bebf61",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_help_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_help_06.npy",
+      "size_bytes": 12800,
+      "sha256": "695139c5c05be10d99ad65a4b50c8a7dbb3f254cae19f172c7a29ed3e25be009",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_help_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_help_07.npy",
+      "size_bytes": 12800,
+      "sha256": "f7770f957663d9f0bbb4bf6518a5a21aa544a190261138c2b70e0092c044c7a8",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_help_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_idle_00.npy",
+      "size_bytes": 12800,
+      "sha256": "095c6b7624def6d4df6010212c005df14a81ac984b1d8a65e7eefb9e72f7d1de",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_idle_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_idle_01.npy",
+      "size_bytes": 12800,
+      "sha256": "cc3e65ac92fdeed0e860ce2b66e82bc77d0d80f995b924115a916ffa3c7d49a4",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_idle_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_idle_02.npy",
+      "size_bytes": 12800,
+      "sha256": "f20f3ebf7aeea5e0af540f98afc540a2477f7868617176c9e690bc10c3ae5a37",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_idle_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_idle_03.npy",
+      "size_bytes": 12800,
+      "sha256": "0862dc6b688721b57c10488af1a83d3315caaeae823ed49ccd752218c601a5db",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_idle_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_idle_04.npy",
+      "size_bytes": 12800,
+      "sha256": "23891952cf87165dc369fd8b704b47834cae2e0bf7458120c8eeb65d97af8a38",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_idle_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_idle_05.npy",
+      "size_bytes": 12800,
+      "sha256": "0d29d88115829bbf3d22d82eaa0ac4e3b59b895353dd421e2dc288953f22bb51",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_idle_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_idle_06.npy",
+      "size_bytes": 12800,
+      "sha256": "b137acdcccde908a758165e4276f03449be41154d8f4aef6e6204ebb8302056b",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_idle_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_idle_07.npy",
+      "size_bytes": 12800,
+      "sha256": "5daa4f76e002b6390d46c3d437bce665e29385b0c19324b1aecdcc0108473e5e",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_idle_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_ok_sign_00.npy",
+      "size_bytes": 12800,
+      "sha256": "cefa99ec9f3bcd819007ed0015117cc6f828f9a7d3b00f5cfa90cad6577256e0",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_ok_sign_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_ok_sign_01.npy",
+      "size_bytes": 12800,
+      "sha256": "03bc58e31cfedea1ff57939d545595b6055cb6ca82fda0f2dcc77c3ff34b0863",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_ok_sign_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_ok_sign_02.npy",
+      "size_bytes": 12800,
+      "sha256": "74a7609452d195895b47e7be73df820448d29441115ed7b9c05e88d9b0625dd2",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_ok_sign_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_ok_sign_03.npy",
+      "size_bytes": 12800,
+      "sha256": "c2484bb1f5708d9b5dd1211ded2118df1445ea82042f397ac3d369175bc899e5",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_ok_sign_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_ok_sign_04.npy",
+      "size_bytes": 12800,
+      "sha256": "efba2e6022f6db8c9d0ecae8b16c5261b01f5ee0c2005f86aec0342bdcddf2b9",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_ok_sign_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_ok_sign_05.npy",
+      "size_bytes": 12800,
+      "sha256": "5c629df03ddf4dd822c0218c7e351a15bfa552231301a050a9d2ea4ac4d4764e",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_ok_sign_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_ok_sign_06.npy",
+      "size_bytes": 12800,
+      "sha256": "61ceb2f41f9c3c8518f2d630ec6884315ba7f13f3af852b99be6c08b9f7554d9",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_ok_sign_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_ok_sign_07.npy",
+      "size_bytes": 12800,
+      "sha256": "068fb2f61a051406c9950aa18628844099a2835c1d7c99aa5c09ec3002f844e5",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_ok_sign_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_open_palm_00.npy",
+      "size_bytes": 12800,
+      "sha256": "b61206a5f32458dd292d32e64b90c440b3d7eebc2ae58e22e04a9ff6ab4666be",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_open_palm_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_open_palm_01.npy",
+      "size_bytes": 12800,
+      "sha256": "78acc85074b2c042240c230ff7c1c58a486f849244f695002f18e52699e35465",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_open_palm_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_open_palm_02.npy",
+      "size_bytes": 12800,
+      "sha256": "5a5538b9d154ddfdb7ebb2db6ab9f5c56737f50cada71b8fa2c74e06962b6b89",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_open_palm_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_open_palm_03.npy",
+      "size_bytes": 12800,
+      "sha256": "a0b150e3fafb1dec48dc7e141800e3bbd8506685c8446e124471790b16c689ce",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_open_palm_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_open_palm_04.npy",
+      "size_bytes": 12800,
+      "sha256": "a58c1f3f7f6f8ce173a81965b3cec3c594219b9aa278b325017a41cd0c1f05b7",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_open_palm_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_open_palm_05.npy",
+      "size_bytes": 12800,
+      "sha256": "dbb788d05d28b6a7d2198031e250f3419ef937732663dd706309001887445d9e",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_open_palm_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_open_palm_06.npy",
+      "size_bytes": 12800,
+      "sha256": "163b7667afdaa5554b5634d9336069ab860257089b4aaa8daf962b11372d10d6",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_open_palm_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_open_palm_07.npy",
+      "size_bytes": 12800,
+      "sha256": "f4283f90fbca8903a7422ed05cb6dc5829343e06ea16850c244b2ecbe358b1ad",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_open_palm_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_peace_sign_00.npy",
+      "size_bytes": 12800,
+      "sha256": "c8dfc89d7ddfd64dffb9f77990e87a7befb410e3624fc27f5f9e4711081cc392",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_peace_sign_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_peace_sign_01.npy",
+      "size_bytes": 12800,
+      "sha256": "2a4ec8649510ed85415c2d3052e90a9bee98cd3d0efa7e17254060f5e92e2441",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_peace_sign_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_peace_sign_02.npy",
+      "size_bytes": 12800,
+      "sha256": "78987601fcc9b43809b9534b5b24527656ed43a46267d273df17caeba3a6bbb7",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_peace_sign_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_peace_sign_03.npy",
+      "size_bytes": 12800,
+      "sha256": "356d58041bceb6386916608d8e75da862af731aee4f2d961bb1d029c6fc376cb",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_peace_sign_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_peace_sign_04.npy",
+      "size_bytes": 12800,
+      "sha256": "52157e02184d3187c5afe44cd3c10a4fd6dfabdc6b8ba9a17c4a575955e27d16",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_peace_sign_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_peace_sign_05.npy",
+      "size_bytes": 12800,
+      "sha256": "908f12d49e8f640292656c0c07bdab256adc2c66d8fb60251755a3cf6137c3b6",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_peace_sign_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_peace_sign_06.npy",
+      "size_bytes": 12800,
+      "sha256": "0069d12f7e71e9fb23bbb7b09a3cebb3fb85f9610b531cc9c1a2a1e3096cbc99",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_peace_sign_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_peace_sign_07.npy",
+      "size_bytes": 12800,
+      "sha256": "30edaf9e268c680ecaea660219369234fb18fb37a3b7e65e7e797f121aeaa796",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_peace_sign_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_downward_00.npy",
+      "size_bytes": 12800,
+      "sha256": "54c3c6a621d6e190f3e10ef2febe0932bd0114ef5b2ad169938d15ffd6800204",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_downward_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_downward_01.npy",
+      "size_bytes": 12800,
+      "sha256": "a604560d1b377602d2a6bf0f866561ac5ffaf25c5355523503e7a4196e2f73ab",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_downward_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_downward_02.npy",
+      "size_bytes": 12800,
+      "sha256": "b1273ea8bb33deb7e2af38c5c8a71b3cddf1cc1c3f529393bda42f0c62a3131f",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_downward_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_downward_03.npy",
+      "size_bytes": 12800,
+      "sha256": "66290512403e0d965a0fa662dd12aeb60e9cba53c034f26fa1a03f620754b9a2",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_downward_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_downward_04.npy",
+      "size_bytes": 12800,
+      "sha256": "3295c0696c8c70e1d4eeceeeb1a46387be3729d67d1e50d2f2c06a726d5f8243",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_downward_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_downward_05.npy",
+      "size_bytes": 12800,
+      "sha256": "637dd26be5d4c6944ac350c0ca6ca648499428d783b31b6a699fa96d8a9ca24c",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_downward_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_downward_06.npy",
+      "size_bytes": 12800,
+      "sha256": "19c05dd209f1bb14fca5446e44047aa78f432e27502b1bac5b7fd6fffa4a5a78",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_downward_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_downward_07.npy",
+      "size_bytes": 12800,
+      "sha256": "ab1667c5b17216638c7c0b221a5bb20ca2abf85b31559f434076ae3c6b0bd22b",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_downward_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_forward_00.npy",
+      "size_bytes": 12800,
+      "sha256": "e020b405b4e556646262dfdee3f493784878f1cdae0ca1eacd68951f944e3e0b",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_forward_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_forward_01.npy",
+      "size_bytes": 12800,
+      "sha256": "7cd9a626cc96516917ec4a04d17b2a27d6c1c860c5d0ac7c4eb6afc801a20636",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_forward_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_forward_02.npy",
+      "size_bytes": 12800,
+      "sha256": "7c81ce174b79476153da4322c8630d155130fe22307d9f64260729225e461f3d",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_forward_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_forward_03.npy",
+      "size_bytes": 12800,
+      "sha256": "59e0ffd4382332947237bc85ef7b8e1cb3a7233c1e6212197f41a24da44b4d28",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_forward_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_forward_04.npy",
+      "size_bytes": 12800,
+      "sha256": "27af2151524755fac29aca477e76e9c8a7aef97351620e6032119ee5fe9f1fb3",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_forward_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_forward_05.npy",
+      "size_bytes": 12800,
+      "sha256": "403b330f70094223dd418667313a986fea0af3e3a4bd79f5c121de1a80983a0a",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_forward_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_forward_06.npy",
+      "size_bytes": 12800,
+      "sha256": "1c17110adaf01595d01967a330a068280342c462ae6c74dfc7d56a20bca2c45a",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_forward_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_forward_07.npy",
+      "size_bytes": 12800,
+      "sha256": "e7471883c0d4840c476aa67aaf4e76a6ad77405b8adc92b6a26393397bea3704",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_forward_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_left_00.npy",
+      "size_bytes": 12800,
+      "sha256": "315092ccbe8bb85e0977d1289f06331986c115220ef21dc304427ff49e0f77ed",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_left_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_left_01.npy",
+      "size_bytes": 12800,
+      "sha256": "16576c261cda714d0e1b1810aec90db8baabe8014c3fdff8186be3d91c9ca1aa",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_left_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_left_02.npy",
+      "size_bytes": 12800,
+      "sha256": "f74652b964efa4afe4f0ecc7a6c8593d4a73215a787562d965dbce48824f0881",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_left_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_left_03.npy",
+      "size_bytes": 12800,
+      "sha256": "761e166fa67bfc1dc7be491730c5cd050ce96120aa8e299bac606b1dc180e22f",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_left_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_left_04.npy",
+      "size_bytes": 12800,
+      "sha256": "01fa6ce75471544346aafae209d376e6363b97e36ae265330bcd44a4158918df",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_left_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_left_05.npy",
+      "size_bytes": 12800,
+      "sha256": "9cafcf8158e6ef0b8b92a2a8b4d991d622b002d542cd16b50320dffd567d4a0c",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_left_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_left_06.npy",
+      "size_bytes": 12800,
+      "sha256": "fc09fb0c25f42a781ce1005a90005a1fe24b5e0f571dd560fd8949f6240683f1",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_left_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_left_07.npy",
+      "size_bytes": 12800,
+      "sha256": "5393f50300ebe0f71585cdc958f13671470209093899e3a3777ed161cabb3e80",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_left_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_right_00.npy",
+      "size_bytes": 12800,
+      "sha256": "c64edd4f902451aa3a043159b03ddc4c3aefc5cac710b4dc7ce224a9e93e60cc",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_right_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_right_01.npy",
+      "size_bytes": 12800,
+      "sha256": "18767c6e51c3952e946fdf71df7d04705093674060e756f45c1d703969328ff9",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_right_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_right_02.npy",
+      "size_bytes": 12800,
+      "sha256": "9ff782dbc15c7cc6627cffca1d796bdf1b780375017b1046d9d7a4197cabad0d",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_right_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_right_03.npy",
+      "size_bytes": 12800,
+      "sha256": "a43f135bf3a5cfbcebe62ee13f15032f2cab6548a1633d924c3775ba40b64d02",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_right_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_right_04.npy",
+      "size_bytes": 12800,
+      "sha256": "42c1f579440a72feb7289ca5288db6b22efa0561d7bf25f65c6c72052f2f7b47",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_right_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_right_05.npy",
+      "size_bytes": 12800,
+      "sha256": "64a8ea40744177588595697a254dd973d6d9bbe28fe93097b0d677ee1379a4b1",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_right_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_right_06.npy",
+      "size_bytes": 12800,
+      "sha256": "5a78d79c5b1bf0128bbb01cbef0580e40ab0df09ef0ad85c3e53453acc44376b",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_right_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_right_07.npy",
+      "size_bytes": 12800,
+      "sha256": "8fa978556e876d755645b5d7cfd267d4bfe2c538c573b9380dbae8cf51e2b030",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_right_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_upward_00.npy",
+      "size_bytes": 12800,
+      "sha256": "de2fd0aac20d9885cca6233505cee860fec7aa77234205018e6bad2464e058dc",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_upward_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_upward_01.npy",
+      "size_bytes": 12800,
+      "sha256": "b4f9b727c90e7b1c57e1269f3fdd4d17af2dfaa48e8dd3b290207c151f1c780f",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_upward_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_upward_02.npy",
+      "size_bytes": 12800,
+      "sha256": "82cbfbd63c5c8e82b60743790eb5fa5e9c1c18b037d17e1f967a366d284f9f1c",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_upward_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_upward_03.npy",
+      "size_bytes": 12800,
+      "sha256": "d12f8bc44b441cc84d41906080c1d272f12a6a67642782e23dc8a3478f3a0ab5",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_upward_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_upward_04.npy",
+      "size_bytes": 12800,
+      "sha256": "83042c812fa753a09c5bee2859811c3ea51bb0907156d1bf24535dbb8500c9f6",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_upward_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_upward_05.npy",
+      "size_bytes": 12800,
+      "sha256": "4428a1b19bec8e3476f77c3574effe3205559b6a8f1c136949a27a12a802eab4",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_upward_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_upward_06.npy",
+      "size_bytes": 12800,
+      "sha256": "c90e86ec46dcb24ee44f8980c8836bb6ffb164221d1e2f8fd99abebebe19fa1b",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_upward_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_pointing_upward_07.npy",
+      "size_bytes": 12800,
+      "sha256": "f9aadd4c6fbee732804a7ec5fe28a26321740caa553ac6d465e81c7bd8cd41f1",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_pointing_upward_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_slow_down_00.npy",
+      "size_bytes": 12800,
+      "sha256": "8a876b8ab3f5be6b084526d5f9bb2c035c113309feb23182903ec862a95a9499",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_slow_down_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_slow_down_01.npy",
+      "size_bytes": 12800,
+      "sha256": "a23f50b05fb3524ef13100cbf4478fd66ccc1813834865843b22ce755369699f",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_slow_down_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_slow_down_02.npy",
+      "size_bytes": 12800,
+      "sha256": "5faa05e5f9d639bedacc47746e23c6e350f159030e15866cca18aa939c6c7ade",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_slow_down_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_slow_down_03.npy",
+      "size_bytes": 12800,
+      "sha256": "22aae6b06fd6697a6d7d40e1862d7f4a9ef43e8efc937cb9c929d33e7ead4e01",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_slow_down_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_slow_down_04.npy",
+      "size_bytes": 12800,
+      "sha256": "f98e7a301b4be3b3bc827f253a0aa6be359e47f2aa52edd25b2d9333bf78ac53",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_slow_down_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_slow_down_05.npy",
+      "size_bytes": 12800,
+      "sha256": "ab3cbff4afbae8a30ee3fc891b9aa4749cb43f42d1591461d16cd3b5ee129d52",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_slow_down_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_slow_down_06.npy",
+      "size_bytes": 12800,
+      "sha256": "1fcd84c83425717e1789440c2d810e3522c2caedf51438b84bd85ec70bdf24a9",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_slow_down_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_slow_down_07.npy",
+      "size_bytes": 12800,
+      "sha256": "3d874c80b64cd76a52982dcf7d8899e982f47401af44ff1cac8fe592166b1ffd",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_slow_down_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_stop_00.npy",
+      "size_bytes": 12800,
+      "sha256": "e3579d30bde9e2bc26cf661ee523dd37bed32416f13be35f05052a285798de07",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_stop_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_stop_01.npy",
+      "size_bytes": 12800,
+      "sha256": "32a1370c3aafebf064e2e9926ebddf0b7950393fc7e3e1053b67b543ced3a5c1",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_stop_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_stop_02.npy",
+      "size_bytes": 12800,
+      "sha256": "88d71ae7d676946498d05b88681b310eb358c549c9dbbc29655a4a0e429057f7",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_stop_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_stop_03.npy",
+      "size_bytes": 12800,
+      "sha256": "8bdea2658b6e1d2b787fd85797ed76e6a10c36fcb01a066cd39fe577f9c1840c",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_stop_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_stop_04.npy",
+      "size_bytes": 12800,
+      "sha256": "4c9fec6fc23b18b63189095e10b914641fa75f7a0a794b2d5eb3f332262bba12",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_stop_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_stop_05.npy",
+      "size_bytes": 12800,
+      "sha256": "e9477a0d98429c245803d0f805ae0a717f459b1a90a66fe1a55d3cd994a2e54b",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_stop_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_stop_06.npy",
+      "size_bytes": 12800,
+      "sha256": "1b97972d6eca66f95c05386fff5f5825ee83218e9137c9f017abe4918bb50360",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_stop_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_stop_07.npy",
+      "size_bytes": 12800,
+      "sha256": "6404b9224722eb04805538739ffac79451c1eca0cd620c2532eeabed1056f356",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_stop_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thank_you_00.npy",
+      "size_bytes": 12800,
+      "sha256": "63b0e2ce24bdbc3821a1596b9bca63c08ed54ea4bc2f4450d199fd6d712183b7",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thank_you_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thank_you_01.npy",
+      "size_bytes": 12800,
+      "sha256": "7c3a9b0e7190375f9f0bf3da01b3d6a559d83c7942ea2d55ac9ffa45f44cc58a",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thank_you_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thank_you_02.npy",
+      "size_bytes": 12800,
+      "sha256": "1498c27e96ec825e5e283095b5f647d6c08e0966c90a7ebd4b52de4d600b25a9",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thank_you_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thank_you_03.npy",
+      "size_bytes": 12800,
+      "sha256": "da11e6f233e02e15ba3aec31f48ed5d64a3f48773f7b9bf2e359f55d352f37a7",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thank_you_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thank_you_04.npy",
+      "size_bytes": 12800,
+      "sha256": "c5d19a623cae9dc7b41c434f3c509e527d9c4289ffff6077df830131078e10d9",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thank_you_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thank_you_05.npy",
+      "size_bytes": 12800,
+      "sha256": "8afde6705161afa92d35433cf56a3dc2a6636e2272f8cecdd57119c4e2eed92c",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thank_you_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thank_you_06.npy",
+      "size_bytes": 12800,
+      "sha256": "6f545052a6064ec37aa90a3e0e0f52d62646cd8e87cd4b0b5fe6e9d85f4f0c31",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thank_you_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thank_you_07.npy",
+      "size_bytes": 12800,
+      "sha256": "204535662c3ba627e4662259702a5a3db6a2d6137b3fae80205036f9bbe10434",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thank_you_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_down_00.npy",
+      "size_bytes": 12800,
+      "sha256": "b657dbade007e0790aad418fb45caf4409ec855b09510d86caf525aeab25b355",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_down_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_down_01.npy",
+      "size_bytes": 12800,
+      "sha256": "7d38ba5333a489f702cdd0a05684d8994735332110d3d4030ab322f53a713da3",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_down_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_down_02.npy",
+      "size_bytes": 12800,
+      "sha256": "298142efcfb85aa526f5606c583d17f1394e831286e06a80685e7ed3a75a3b23",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_down_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_down_03.npy",
+      "size_bytes": 12800,
+      "sha256": "5aca50882a5fd9e79c79626c552d250b8f2fd89b37e0418f69611c359d2e23b5",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_down_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_down_04.npy",
+      "size_bytes": 12800,
+      "sha256": "5abda41dab8b8f7adeb2b95f924ced2e7ee7182355ba09b80e63ed8b20304cbd",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_down_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_down_05.npy",
+      "size_bytes": 12800,
+      "sha256": "cfe2fb5f52f27d217e0275bf4a44cdd355547a11ecb1bb1b4e75ec5fad570723",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_down_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_down_06.npy",
+      "size_bytes": 12800,
+      "sha256": "b904ca311682096171d63627b9949bb4ec0bfbe2ad76dd43e51966ca223fb907",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_down_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_down_07.npy",
+      "size_bytes": 12800,
+      "sha256": "d4cc79eff2d91e8a17797a6f475616f0f744394121c0f9c8813cfcad4d3bf96d",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_down_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_up_00.npy",
+      "size_bytes": 12800,
+      "sha256": "86bccb03ba75fb85710203a6e36bf578c46052f4ebe1d57316e0f6b235e9f3ea",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_up_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_up_01.npy",
+      "size_bytes": 12800,
+      "sha256": "5c755127f33b6a08af166715b9b8475f7abf33ba5e97f80bb8c359237376f77e",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_up_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_up_02.npy",
+      "size_bytes": 12800,
+      "sha256": "f2997c9d2e3ea115e9d9702904e890057a873f5e9e4e3ad920c16c377fc3337c",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_up_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_up_03.npy",
+      "size_bytes": 12800,
+      "sha256": "d8b035a35ccf7df1f3354c3987ebc07c3d28b032019c0ee14aa58ddff7164f85",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_up_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_up_04.npy",
+      "size_bytes": 12800,
+      "sha256": "1b2d15fdffec14f2c2819a319223c78cc87c7d96960db138ceb056f7e1254eb3",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_up_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_up_05.npy",
+      "size_bytes": 12800,
+      "sha256": "f7d9ef0f8a681160775fa7867a185548de9635fd636364c228d060c6b1161c61",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_up_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_up_06.npy",
+      "size_bytes": 12800,
+      "sha256": "85cf8534f494a6ff44e019824bd59fd715e87b82e0808418fa95adece9edee65",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_up_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_thumbs_up_07.npy",
+      "size_bytes": 12800,
+      "sha256": "56c1572d5f6828432fa5d8b69d09055399a673f60c56f13e2942a81df21718d3",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_thumbs_up_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_left_00.npy",
+      "size_bytes": 12800,
+      "sha256": "e6ac5836905eca2aa3fb623ca193882ab3aaaef5aebed96580a577168b287e17",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_left_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_left_01.npy",
+      "size_bytes": 12800,
+      "sha256": "3af01d2a778267c14dcc235e277ab175d56b79c6cc271310589d8a9fc8791580",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_left_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_left_02.npy",
+      "size_bytes": 12800,
+      "sha256": "fddffb5919df0fdc9fd5dc8215fce9b81499acc027ab22d211366ebf40400efd",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_left_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_left_03.npy",
+      "size_bytes": 12800,
+      "sha256": "65aa6185254f3c29065a8c76ce52efcbaa958972c617e1512709b1453f22b698",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_left_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_left_04.npy",
+      "size_bytes": 12800,
+      "sha256": "f18f9491047f962899f523c5fcbd0b7acf2c6c2477b85a36b19d79a96f3b1434",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_left_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_left_05.npy",
+      "size_bytes": 12800,
+      "sha256": "f649e592a8bd10b30e8cb8a52e7844e556d95d5a93b843bcae4a0bbe7b4ec614",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_left_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_left_06.npy",
+      "size_bytes": 12800,
+      "sha256": "05d548250e5e7c6278f7df02da00b80af9b52defd6d32a27f3cdc6015a76897f",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_left_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_left_07.npy",
+      "size_bytes": 12800,
+      "sha256": "491e027fccb7fafafb88a3f8698eb146bc4c30d63e97f12ffce5da5b1a550458",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_left_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_right_00.npy",
+      "size_bytes": 12800,
+      "sha256": "cfc9d37c447aa34c90d9d254867769ab1e7d69ae546a92db2a17405aa5b1eed7",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_right_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_right_01.npy",
+      "size_bytes": 12800,
+      "sha256": "79e692e321c10ec2a70cd2a2d2ed05771a3187903031bf2d54da5e7ab78e8821",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_right_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_right_02.npy",
+      "size_bytes": 12800,
+      "sha256": "0f44f1bed794158f6e7562d36a98abd58cecf290bd25df2ba94e5fe927fceaa7",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_right_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_right_03.npy",
+      "size_bytes": 12800,
+      "sha256": "fda99d9bf56c8f8e4ba112cbd156f48655841167c4608eb3e429b87c9e30ce33",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_right_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_right_04.npy",
+      "size_bytes": 12800,
+      "sha256": "8723edeb2e3fa99f6979d4200766798298ba6fe492b2296e2e4a010cb5072d71",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_right_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_right_05.npy",
+      "size_bytes": 12800,
+      "sha256": "c8cf727af16a72295d232ab818c1865be9282aea54903aa9532297eaf3142405",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_right_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_right_06.npy",
+      "size_bytes": 12800,
+      "sha256": "b167885c7fffa66f5e6be4a280b1729204a1a8c5c182585c769d7c9e45f94401",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_right_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_turn_right_07.npy",
+      "size_bytes": 12800,
+      "sha256": "c10b79d7a34507850f59463ece2b1163cf6cac7358bae30c1e7a92ea4d9e339c",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_turn_right_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wait_00.npy",
+      "size_bytes": 12800,
+      "sha256": "9a51be44d90066b5c571c2ccbcd32a99a5e442f1ae1e0d7c73fdb666535659c2",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wait_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wait_01.npy",
+      "size_bytes": 12800,
+      "sha256": "7e30daad8d0f07776fd485645297e46e1dc212bbbf87ccfeda512c1d37a2499d",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wait_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wait_02.npy",
+      "size_bytes": 12800,
+      "sha256": "636e3e1a6e1d3534a0d5cdd8cb972f1d718d2eae20dde6864ce69b79b97dcc5d",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wait_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wait_03.npy",
+      "size_bytes": 12800,
+      "sha256": "af72963b09f94b0d3c55e5526684b98f3a9f507f1c1284289c43977d671f37e2",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wait_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wait_04.npy",
+      "size_bytes": 12800,
+      "sha256": "c5e6fec6bc194581e9bcedef4ea453691d40fbe585f352f6f9da59e486da6792",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wait_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wait_05.npy",
+      "size_bytes": 12800,
+      "sha256": "af558e6ac5770d092b551740d3d58acd9604756b841fce740394336e35de6e9e",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wait_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wait_06.npy",
+      "size_bytes": 12800,
+      "sha256": "a41b20d92da03bf0a25b5c179f7f3d7d9c76dea58b28ccd613c64ea0c0c542c4",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wait_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wait_07.npy",
+      "size_bytes": 12800,
+      "sha256": "117da5988e5d1e02ddc1ba0cdd54d3b5fe5c98fe48d0ff089a58577adc48dcd4",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wait_07.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wave_00.npy",
+      "size_bytes": 12800,
+      "sha256": "2946bca19356ed3181d3363fc11a0615e25ad57f9eddfea3643ee0cf8fedebb5",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wave_00.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wave_01.npy",
+      "size_bytes": 12800,
+      "sha256": "015a9f9b33db9a52bb4bf90deb5eb9c5fe14231984893823b4822a95729dc510",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wave_01.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wave_02.npy",
+      "size_bytes": 12800,
+      "sha256": "9633413d883681c222e5e7448f5f35468e9aa09b20727fdaaf96de9752092a58",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wave_02.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wave_03.npy",
+      "size_bytes": 12800,
+      "sha256": "f20ffe1379d5c3c6ed8c57f031b7b4bbd1ef965ee5357232b400b6e561519fe1",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wave_03.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wave_04.npy",
+      "size_bytes": 12800,
+      "sha256": "e45e56017bee3e3b84f63b4587403b32e12c2a7780abe1c2ef2a90af10a2d86e",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wave_04.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wave_05.npy",
+      "size_bytes": 12800,
+      "sha256": "7fc260c7cf2bddc75f3bc5d8a018f024b32e573732012ac59bb3f39d48a6964c",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wave_05.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wave_06.npy",
+      "size_bytes": 12800,
+      "sha256": "882bb923beb3601df2e562be351ce0bb3bc867f61ee86482638383ea1fb1c268",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wave_06.npy"
+    },
+    {
+      "relative_path": "datasets/gesture-sessions-v2/sequences/subject_p01_wave_07.npy",
+      "size_bytes": 12800,
+      "sha256": "aef0a2b40fee49715f80babdc4e792c1682088e1ad60fcac4b7398453a55611e",
+      "required": true,
+      "description": "Held-out test gesture sequence: subject_p01_wave_07.npy"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0000.npz",
+      "size_bytes": 3377,
+      "sha256": "766556df2ec29889f73fa6e0b95685993cc1ca215387eb486c2079b5a94301cd",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0000.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0001.npz",
+      "size_bytes": 1555,
+      "sha256": "301a04e3192608bd8614e92c47c646b97129854abfc879072b86f8df7ce08816",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0001.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0002.npz",
+      "size_bytes": 3366,
+      "sha256": "55c1f12df862ff1aa31b9284cc01b482a2e88fdc829b32e12754417cca044a51",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0002.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0003.npz",
+      "size_bytes": 2845,
+      "sha256": "ff63a8a532ad6bc289ba48067f88bdb5e9837498a2aa4adcbcd0dd30445fa032",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0003.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0004.npz",
+      "size_bytes": 3474,
+      "sha256": "45f1eb8553cff962d5bd7f4df719c257ea72e96d006973252c773a11d547fd69",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0004.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0005.npz",
+      "size_bytes": 1555,
+      "sha256": "eae717b55e3153b3510bac244be23350a0d974ae42df4cba410417bfa1849f8a",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0005.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0006.npz",
+      "size_bytes": 3462,
+      "sha256": "d61eb91d93f7b34cf31de0a57ea320d8450814b49e88473dbe0bd81b29c8489b",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0006.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0007.npz",
+      "size_bytes": 2941,
+      "sha256": "220def6dbcac5d15b960a40c4c28a73159b97279883f61ef504acb5754660906",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0007.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0008.npz",
+      "size_bytes": 3236,
+      "sha256": "34ac9dad6506ec3d0b74a9444a434cb9a3f59a23e1b75a434ac37caa432ca77a",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0008.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0009.npz",
+      "size_bytes": 1557,
+      "sha256": "6dea6eb4c20f76f7f6fc16853c30f8da8dc8910c0b2362495d172924fef1683e",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0009.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0010.npz",
+      "size_bytes": 3223,
+      "sha256": "9de01e8ae4a4a646072460b0282fe1197b91fa6d69d61d9a2b542b915843d215",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0010.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_ENVIRO_0011.npz",
+      "size_bytes": 2700,
+      "sha256": "345919bdbd348640f48ba0bb3c96970eb9131ed0b8c47f483f7586cbbe57454a",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_ENVIRO_0011.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_FIRE_H_0044.npz",
+      "size_bytes": 3390,
+      "sha256": "5753e637bee93c1842e94961002766741091cfc5dac19ba0a156717ffefbcbcf",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_FIRE_H_0044.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_FIRE_H_0045.npz",
+      "size_bytes": 1556,
+      "sha256": "2a935778ae42b324d6044eb01f3a98de33642b99a45d34ac45cbaa75dd4bca62",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_FIRE_H_0045.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_FIRE_H_0046.npz",
+      "size_bytes": 3368,
+      "sha256": "901010329c998294e93bf58e31abde234fa035e475be7219e209f1600fcdb2ab",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_FIRE_H_0046.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_FIRE_H_0047.npz",
+      "size_bytes": 2866,
+      "sha256": "8b2dfd04f6f60b03e07c5559edd5d6387d78a394d64ecef96ae53a54c9da83ba",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_FIRE_H_0047.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_FIRE_H_0048.npz",
+      "size_bytes": 2754,
+      "sha256": "5ae1ccf1a1025873263f9570bf9f0895cb8242435ae46ab65fc06c6b243865cd",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_FIRE_H_0048.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_FIRE_H_0049.npz",
+      "size_bytes": 1564,
+      "sha256": "e7f75db591df7187402af78d5483e4e78fa7a9adc21df05364fccfc8a9a35d4c",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_FIRE_H_0049.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_FIRE_H_0050.npz",
+      "size_bytes": 2732,
+      "sha256": "db4ebd8a8ad9bf6c7e475ec7b3628fd70223703473a14ffa0dab73fc488a8659",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_FIRE_H_0050.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_FIRE_H_0051.npz",
+      "size_bytes": 2222,
+      "sha256": "31f66e6141249a8598a543e4e1ed93ed6fe0f6e75e1cfc8a37847286bac46b3d",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_FIRE_H_0051.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_PATH_O_0036.npz",
+      "size_bytes": 2675,
+      "sha256": "ad03a9fbd056d11bc10dbbdceb064a59c47a062a3706c12b6296d2bd937c4ce9",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_PATH_O_0036.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_PATH_O_0037.npz",
+      "size_bytes": 1560,
+      "sha256": "c61faea1bf1a4dfb24103709a81fc27f01c227932d6f1d54ae230c53a34320cd",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_PATH_O_0037.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_PATH_O_0038.npz",
+      "size_bytes": 2652,
+      "sha256": "3827cac5d3d117491a6feaf3336c5bc8a1339caae70a655fc95a86fad675f25c",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_PATH_O_0038.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_PATH_O_0039.npz",
+      "size_bytes": 2148,
+      "sha256": "b4e5d2e5f110918508dfda20f9ffbea91e391761cc08371ea71116e46ac474db",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_PATH_O_0039.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_PEDEST_0012.npz",
+      "size_bytes": 3168,
+      "sha256": "4651d6525e8ae860ab2e1dc3afd68c9ecdb8c90c7c56e77be4882eeb08c72735",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_PEDEST_0012.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_PEDEST_0013.npz",
+      "size_bytes": 1571,
+      "sha256": "e551da0106741aa2ff2440884d35e8b99ba25aad86c10294eef6fb12bc075ac7",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_PEDEST_0013.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_PEDEST_0014.npz",
+      "size_bytes": 3141,
+      "sha256": "09518a5074d09a0e65b997193bbcf9159f1800120ced80295c8095004ef1bdbe",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_PEDEST_0014.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_PEDEST_0015.npz",
+      "size_bytes": 2632,
+      "sha256": "1157cdf45da9c5ae61c8edc484ae3f860ef808b78a51f9192616bacc797b70dd",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_PEDEST_0015.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_PEDEST_0016.npz",
+      "size_bytes": 3442,
+      "sha256": "c4b59e5456fcecb716e3f29fc76b8fdcda3c306bad80afd2f30523d18cd48297",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_PEDEST_0016.npz"
+    },
+    {
+      "relative_path": "datasets/v2_fusion/features/ep_subject_p01_PEDEST_0017.npz",
+      "size_bytes": 1572,
+      "sha256": "de5d2c6ea7ab1d022898f063b9db441989f7f05a468f036286eb8bc3690fd639",
+      "required": true,
+      "description": "Pre-extracted aligned feature frame: ep_subject_p01_PEDEST_0017.npz"
+    }
+  ]
+}

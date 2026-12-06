@@ -1,0 +1,79 @@
+{
+  "domain": "rollback_verification",
+  "pre_switch_baseline_sha256_verified": true,
+  "v1_checkpoints": {
+    "yolov8n.pt": {
+      "path": "artifacts\\vision\\yolov8n.pt",
+      "size_bytes": 6549796,
+      "sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+      "expected_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+      "verified": true
+    },
+    "Cnn14_mAP=0.431.pth": {
+      "path": "artifacts\\audio\\Cnn14_mAP=0.431.pth",
+      "size_bytes": 327428481,
+      "sha256": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31",
+      "expected_sha256": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31",
+      "verified": true
+    },
+    "downstream_mlp.pt": {
+      "path": "artifacts\\audio\\downstream_mlp.pt",
+      "size_bytes": 2165719,
+      "sha256": "0ec51e895c1483fc720a146a9a669bccf7bfc5505fb1af149c09563149e879a6",
+      "expected_sha256": "0ec51e895c1483fc720a146a9a669bccf7bfc5505fb1af149c09563149e879a6",
+      "verified": true
+    },
+    "pose_landmarker_lite.task": {
+      "path": "artifacts\\gesture\\pose_landmarker_lite.task",
+      "size_bytes": 5777746,
+      "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+      "expected_sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+      "verified": true
+    },
+    "gesture_lstm.pt": {
+      "path": "artifacts\\gesture\\gesture_lstm.pt",
+      "size_bytes": 1073538,
+      "sha256": "11354e1305cb365da2a3c75cb94165b8857f2d6b2263d6fa0c3253ad52515627",
+      "expected_sha256": "11354e1305cb365da2a3c75cb94165b8857f2d6b2263d6fa0c3253ad52515627",
+      "verified": true
+    },
+    "fusion.pt": {
+      "path": "artifacts\\fusion\\fusion.pt",
+      "size_bytes": 2396290,
+      "sha256": "49aead8f88b731f728d96ce73481c6aa6fc6f3afbf2d2544f7be4ef05c978adb",
+      "expected_sha256": "49aead8f88b731f728d96ce73481c6aa6fc6f3afbf2d2544f7be4ef05c978adb",
+      "verified": true
+    }
+  },
+  "v2_checkpoints": {
+    "vision_v2": {
+      "path": "artifacts\\v2\\vision\\best.pt",
+      "size_bytes": 25923032,
+      "sha256": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+      "status": "AVAILABLE"
+    },
+    "gesture_v2": {
+      "path": "artifacts\\v2\\gesture\\best.pt",
+      "size_bytes": 1084041,
+      "sha256": "ce9b4b787ef1678c439d2a2e8176d8b287736f09e9cf9e065125ef32190669a6",
+      "status": "AVAILABLE"
+    },
+    "hazard_policy_v2": {
+      "path": "artifacts\\v2\\hazard\\hazard_policy_v2.json",
+      "size_bytes": 1619,
+      "sha256": "d7ee4da982bcbd093cb25e58fa2cfa090f30638619fb11076d283cfc91504481",
+      "status": "AVAILABLE"
+    }
+  },
+  "v2_switch_successful": true,
+  "v1_rollback_successful": true,
+  "post_rollback_sha256_identical": true,
+  "v1_pipeline_functional_post_rollback": true,
+  "active_configuration": {
+    "gesture": "v1",
+    "hazard": "v1",
+    "vision": "v1"
+  },
+  "audit_verdict": "Verified",
+  "verdict_rationale": "One-command rollback to V1 is 100% reversible, instantaneous (<0.1s), leaves zero residual state, and all 6 baseline checkpoint SHA-256 hashes remain byte-identical before and after switching."
+}

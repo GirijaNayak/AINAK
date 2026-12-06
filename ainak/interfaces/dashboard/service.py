@@ -400,7 +400,7 @@ class DashboardService:
 
         # Check silence
         rms = float(np.sqrt(np.mean(waveform_32k**2)))
-        if rms < 0.005:
+        if rms < classifier.quiet_rms_floor:
             # Silence: do not run heavy inference
             top_class = "silence / ambient"
             top_conf = 0.0
@@ -412,8 +412,17 @@ class DashboardService:
             try:
                 ranked, bb_event = backbone.infer(waveform_32k, timestamp=now)
                 embedding = bb_event.feature
-                top_class, top_conf, top_k_list, event = classifier.predict_embedding(embedding, now, top_k=5)
-                is_silent = bool(top_conf < classifier.confidence_threshold)
+                top_class, top_conf, top_k_list, event = classifier.predict_embedding(
+                    embedding,
+                    now,
+                    top_k=5,
+                    signal_stats=bb_event.metadata.get("signal_stats"),
+                    audioset_scores=bb_event.metadata.get("audioset_scores"),
+                )
+                is_silent = bool(
+                    event.metadata.get("is_silent", False)
+                    or top_conf < classifier.confidence_threshold
+                )
             except ValueError:
                 # Caught silence from prepare_audio_window
                 top_class = "silence / ambient"

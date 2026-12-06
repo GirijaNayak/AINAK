@@ -1,24 +1,107 @@
-.venv/
+# ==============================================================================
+# AI AINAK — .gitignore
+# Prevents binary bloat, >50MB/>100MB GitHub limit violations, and secret leaks
+# while preserving source code, configs, class maps, docs, and small reports.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Model Checkpoints, Binary Weights & Model Assets
+# ------------------------------------------------------------------------------
+*.pt
+*.pth
+*.pth.part*
+*.part
+*.part.*
+*.onnx
+*.ckpt
+*.h5
+*.tflite
+*.safetensors
+*.bin
+*.pkl
+*.joblib
+*.task
+weights/
+
+# ------------------------------------------------------------------------------
+# Large Bundles & Archives
+# ------------------------------------------------------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+ainak_v2_colab_starter_bundle*.zip
+
+# ------------------------------------------------------------------------------
+# Datasets, Recordings & Heavy Media / Array Dumps
+# ------------------------------------------------------------------------------
+datasets/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.flac
+*.npy
+*.npz
+*.parquet
+*.hdf5
+
+# ------------------------------------------------------------------------------
+# Secrets & Local Environment
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+kaggle.json
+*credentials*.json
+*secret*
+*.pem
+*.key
+
+# ------------------------------------------------------------------------------
+# Training Outputs, Logs, Caches & Temp / Backup Files
+# ------------------------------------------------------------------------------
+runs/
+logs/
+*.log
+outputs/
+notebooks/outputs/
+backups/
+tmp/
+temp/
+wandb/
+mlruns/
+*checksum-failed
+artifacts/**/numba-cache/
+artifacts/**/.ultralytics/
+artifacts/**/panns-home/.matplotlib/
+/q
+
+# ------------------------------------------------------------------------------
+# Frontend / Node & Build Artifacts
+# ------------------------------------------------------------------------------
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+
+# ------------------------------------------------------------------------------
+# Python, Notebooks, Testing & OS / IDE Clutter
+# ------------------------------------------------------------------------------
 __pycache__/
 *.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-*.egg-info/
-artifacts/**
-!artifacts/.gitkeep
-datasets/**
-reports/**
-runs/
-*.part
-
-# Large model checkpoints stored locally
-/weights/clip/ViT-B-32.pt
-/backups/v1_original/checkpoints/Cnn14_mAP=0.431.pth
-
-# Large model checkpoints
-/weights/clip/ViT-B-32.pt
-/checkpoints/audio/Cnn14_mAP=0.431.pth
-/backups/v1_original/checkpoints/Cnn14_mAP=0.431.pth
-/.venv/
-
+.coverage
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.idea/

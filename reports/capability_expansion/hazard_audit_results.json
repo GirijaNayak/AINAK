@@ -1,0 +1,352 @@
+{
+  "domain": "hazard_engine_v2",
+  "simulated_scenarios": {
+    "1_approaching_vehicle": {
+      "ground_truth_scenario": "Approaching vehicle",
+      "predicted_tier": "CRITICAL",
+      "predicted_scenario": "VEHICLE_APPROACHING",
+      "hazard_score": 0.8,
+      "ttc_sec": 1.9,
+      "rationale": "Rapidly looming car approaching central path (TTC ~1.9s)",
+      "passed": true
+    },
+    "2_approaching_fast_vehicle": {
+      "ground_truth_scenario": "Approaching fast vehicle",
+      "predicted_tier": "CRITICAL",
+      "predicted_scenario": "VEHICLE_APPROACHING",
+      "hazard_score": 0.8,
+      "ttc_sec": 0.6,
+      "rationale": "Rapidly looming bus approaching central path (TTC ~0.6s)",
+      "passed": true
+    },
+    "3_proximity_hazard": {
+      "ground_truth_scenario": "Immediate proximity hazard",
+      "predicted_tier": "WARNING",
+      "predicted_scenario": "ENVIRONMENT_INFO",
+      "hazard_score": 0.5449999999999999,
+      "rationale": "Observed chair at safe distance",
+      "passed": true
+    },
+    "4_stationary_hazard_in_path": {
+      "ground_truth_scenario": "Stationary hazard in path",
+      "predicted_tier": "WARNING",
+      "predicted_scenario": "PATH_OBSTRUCTION",
+      "hazard_score": 0.54,
+      "rationale": "Forward walking corridor obstructed by construction barrier",
+      "passed": true
+    },
+    "5_sudden_lateral_obstacle": {
+      "ground_truth_scenario": "Sudden lateral crossing obstacle",
+      "predicted_tier": "WARNING",
+      "predicted_scenario": "VEHICLE_CROSSING_PATH",
+      "hazard_score": 0.7065,
+      "rationale": "Lateral moving car crossing travel trajectory",
+      "passed": true
+    },
+    "6_unidentified_object_approaching": {
+      "ground_truth_scenario": "Unidentified object approaching",
+      "predicted_tier": "WARNING",
+      "predicted_scenario": "ENVIRONMENT_INFO",
+      "hazard_score": 0.52,
+      "rationale": "Observed unknown_object at safe distance",
+      "passed": true
+    },
+    "7_elevated_edge_or_dropoff": {
+      "ground_truth_scenario": "Elevated edge or drop-off ahead",
+      "predicted_tier": "CRITICAL",
+      "predicted_scenario": "TERRAIN_DROP_AHEAD",
+      "hazard_score": 0.75,
+      "rationale": "Impending stairs terrain transition ahead (proximity: 0.60)",
+      "passed": true
+    },
+    "8_fire_thermal_hazard": {
+      "ground_truth_scenario": "Fire or thermal hazard",
+      "predicted_tier": "CRITICAL",
+      "predicted_scenario": "FIRE_HAZARD",
+      "hazard_score": 0.85,
+      "rationale": "Detected active fire (85% confidence)",
+      "passed": true
+    }
+  },
+  "vehicle_discrimination": {
+    "parked_car": {
+      "tier": "CAUTION",
+      "score": 0.45515625,
+      "scenario": "ENVIRONMENT_INFO",
+      "corridor_alignment": 0.1015625,
+      "suppressed_to_non_critical": true
+    },
+    "approaching_car": {
+      "tier": "CRITICAL",
+      "score": 0.8,
+      "scenario": "VEHICLE_APPROACHING",
+      "escalated_to_critical_or_warning": true
+    },
+    "crossing_car": {
+      "tier": "WARNING",
+      "score": 0.6813046875,
+      "scenario": "VEHICLE_CROSSING_PATH",
+      "identified_as_crossing": true
+    },
+    "discrimination_verified": true
+  },
+  "glitch_suppression": {
+    "frame_1_spike": {
+      "track_age": 1,
+      "hazard_tier": "WARNING",
+      "hazard_score": 0.8,
+      "is_critical": false
+    },
+    "frame_2": {
+      "track_age": 2,
+      "hazard_tier": "CRITICAL",
+      "hazard_score": 0.8,
+      "is_critical": true
+    },
+    "frame_3_confirmed": {
+      "track_age": 3,
+      "hazard_tier": "CRITICAL",
+      "hazard_score": 0.8,
+      "is_critical": true
+    },
+    "glitch_suppression_verified": true,
+    "mechanism": "persistence_factor gating: requires track_age >= 2 frames (persistence_factor >= 0.66) to reach CRITICAL tier."
+  },
+  "depth_and_distance_proxy": {
+    "proximity_monotonicity_verified": true,
+    "readings": [
+      {
+        "condition": "Far (occupies 18% of frame)",
+        "relative_proximity": 0.13127405136773987
+      },
+      {
+        "condition": "Medium (occupies 35% of frame)",
+        "relative_proximity": 0.2686977710877037
+      },
+      {
+        "condition": "Close (occupies 70% of frame)",
+        "relative_proximity": 0.6706920865792291
+      },
+      {
+        "condition": "Imminent (occupies 95% of frame)",
+        "relative_proximity": 1.0
+      }
+    ],
+    "monocular_limitations": {
+      "absence_of_metric_scale": "Estimator provides a relative [0.0, 1.0] proximity proxy, NOT calibrated metric meters.",
+      "pose_sensitivity": "A sitting, crouching, or leaning person alters vertical bounding box height by up to 50%, distorting proximity proxy.",
+      "pitch_tilt_sensitivity": "Camera angle pitch variations (e.g. smart glasses tilted downward 15 deg) shift horizon and distort apparent object height.",
+      "audit_verdict": "Partially verified: geometrically sound and monotonic proxy, but not metric depth without LiDAR/stereo sensors."
+    }
+  },
+  "real_video_evaluation": [
+    {
+      "session": "session-multimodal-01",
+      "frame_index": 0,
+      "detections_count": 12,
+      "scored_hazards": [
+        {
+          "class": "bus",
+          "tier": "WARNING",
+          "score": 0.619,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 1.0,
+          "rationale": "Observed bus at safe distance"
+        },
+        {
+          "class": "eyeglasses",
+          "tier": "INFO",
+          "score": 0.169,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.023,
+          "rationale": "Observed eyeglasses at safe distance"
+        },
+        {
+          "class": "police officer",
+          "tier": "INFO",
+          "score": 0.195,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.367,
+          "rationale": "Observed police officer at safe distance"
+        },
+        {
+          "class": "pedestrian",
+          "tier": "INFO",
+          "score": 0.251,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.364,
+          "rationale": "Observed pedestrian at safe distance"
+        },
+        {
+          "class": "bicycle rack",
+          "tier": "INFO",
+          "score": 0.113,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.061,
+          "rationale": "Observed bicycle rack at safe distance"
+        },
+        {
+          "class": "sidewalk",
+          "tier": "CAUTION",
+          "score": 0.425,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.994,
+          "rationale": "Observed sidewalk at safe distance"
+        },
+        {
+          "class": "mailbox",
+          "tier": "INFO",
+          "score": 0.17,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.055,
+          "rationale": "Observed mailbox at safe distance"
+        },
+        {
+          "class": "man",
+          "tier": "INFO",
+          "score": 0.22,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.452,
+          "rationale": "Observed man at safe distance"
+        },
+        {
+          "class": "sunglasses",
+          "tier": "INFO",
+          "score": 0.148,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.02,
+          "rationale": "Observed sunglasses at safe distance"
+        },
+        {
+          "class": "pavement",
+          "tier": "CAUTION",
+          "score": 0.419,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.991,
+          "rationale": "Observed pavement at safe distance"
+        },
+        {
+          "class": "recycling bin",
+          "tier": "INFO",
+          "score": 0.119,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.068,
+          "rationale": "Observed recycling bin at safe distance"
+        },
+        {
+          "class": "bollard",
+          "tier": "INFO",
+          "score": 0.278,
+          "scenario": "PATH_OBSTRUCTION",
+          "proximity": 0.077,
+          "rationale": "Forward walking corridor obstructed by bollard"
+        }
+      ],
+      "highest_tier": "WARNING"
+    },
+    {
+      "session": "session-multimodal-03",
+      "frame_index": 0,
+      "detections_count": 12,
+      "scored_hazards": [
+        {
+          "class": "bus",
+          "tier": "WARNING",
+          "score": 0.681,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 1.0,
+          "rationale": "Observed bus at safe distance"
+        },
+        {
+          "class": "eyeglasses",
+          "tier": "INFO",
+          "score": 0.186,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.023,
+          "rationale": "Observed eyeglasses at safe distance"
+        },
+        {
+          "class": "police officer",
+          "tier": "INFO",
+          "score": 0.214,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.367,
+          "rationale": "Observed police officer at safe distance"
+        },
+        {
+          "class": "pedestrian",
+          "tier": "INFO",
+          "score": 0.276,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.364,
+          "rationale": "Observed pedestrian at safe distance"
+        },
+        {
+          "class": "bicycle rack",
+          "tier": "INFO",
+          "score": 0.124,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.061,
+          "rationale": "Observed bicycle rack at safe distance"
+        },
+        {
+          "class": "sidewalk",
+          "tier": "CAUTION",
+          "score": 0.467,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.994,
+          "rationale": "Observed sidewalk at safe distance"
+        },
+        {
+          "class": "mailbox",
+          "tier": "INFO",
+          "score": 0.188,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.055,
+          "rationale": "Observed mailbox at safe distance"
+        },
+        {
+          "class": "man",
+          "tier": "INFO",
+          "score": 0.242,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.452,
+          "rationale": "Observed man at safe distance"
+        },
+        {
+          "class": "sunglasses",
+          "tier": "INFO",
+          "score": 0.163,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.02,
+          "rationale": "Observed sunglasses at safe distance"
+        },
+        {
+          "class": "pavement",
+          "tier": "CAUTION",
+          "score": 0.461,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.991,
+          "rationale": "Observed pavement at safe distance"
+        },
+        {
+          "class": "recycling bin",
+          "tier": "INFO",
+          "score": 0.131,
+          "scenario": "ENVIRONMENT_INFO",
+          "proximity": 0.068,
+          "rationale": "Observed recycling bin at safe distance"
+        },
+        {
+          "class": "bollard",
+          "tier": "CAUTION",
+          "score": 0.306,
+          "scenario": "PATH_OBSTRUCTION",
+          "proximity": 0.077,
+          "rationale": "Forward walking corridor obstructed by bollard"
+        }
+      ],
+      "highest_tier": "WARNING"
+    }
+  ]
+}

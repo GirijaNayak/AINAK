@@ -1,0 +1,22 @@
+{
+  "best_checkpoint": {
+    "path": "artifacts/v2/fusion\\best.pt",
+    "size_bytes": 2447169,
+    "sha256": "2c1beaca8b05b6f11038f23d34be8f03ae609fd8c4d6e45a9318f3fda964a88b",
+    "val_loss": 0.39177148660709116
+  },
+  "latest_checkpoint": {
+    "path": "artifacts/v2/fusion\\latest.pt",
+    "size_bytes": 2449917,
+    "sha256": "caf901ea630ad0136b9312966c0ecc0ff8db4611ad661690dca770a1c5b8bad5"
+  },
+  "history_csv": {
+    "path": "artifacts/v2/fusion\\training_history.csv",
+    "sha256": "34788abe4eae93fb73c86d52aebe43cc4c6bbdd493b6b95de03765511e03bec1"
+  },
+  "training_config": {
+    "path": "artifacts/v2/fusion\\training_config.json",
+    "sha256": "ce67fc2d30dc22bdc0cb74ead2f1ba6afa73aa175f89f0ee183f0c81c77b5b75"
+  },
+  "training_duration_seconds": 20.64
+}

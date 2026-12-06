@@ -8,9 +8,15 @@ backbone:
   device: "cpu"
 
 preprocessing:
+  sample_rate: 32000
+  channels: 1
   window_seconds: 2.0
   hop_seconds: 1.0
-  min_amplitude: 1.0e-5
+  min_duration_seconds: 0.25
+  dc_offset_removal: true
+  min_amplitude: 1.0e-5          # Hard silence floor preserved for prepare_audio_window
+  quiet_rms_floor: 0.002         # Quiet-room energy floor (~-54 dBFS) for decision gating
+  quiet_dbfs_floor: -54.0
   clip_range: [-1.0, 1.0]
 
 downstream_classifier:
@@ -21,6 +27,148 @@ downstream_classifier:
   dropout: 0.2
   decision_threshold: 0.40
 
+stationary_noise:
+  enabled: true
+  frame_ms: 25.0
+  max_temporal_cv: 0.12          # Constant-envelope fan/hum/tone threshold
+  max_onset_ratio: 1.25          # Peak-frame / median-frame ratio below which no transient exists
+  adaptive_floor_alpha: 0.20
+  min_snr_ratio_above_floor: 1.4
+  suppressed_audioset_tags:
+    - "Silence"
+    - "Pink noise"
+    - "White noise"
+    - "Hum"
+    - "Sine wave"
+    - "Mains hum"
+    - "Static"
+    - "Noise"
+
+temporal_smoothing:
+  ema_alpha: 0.65
+  smoothing_window: 3
+  max_gap_seconds: 2.5
+  impulsive_onset_ratio: 2.2
+  impulsive_temporal_cv: 0.45
+
+per_category_thresholds:
+  safety_critical:
+    confidence: 0.35
+    min_margin: 0.08
+    min_hits: 1
+    cooldown_seconds: 2.0
+    severity: "urgent"
+    suppress_alerts: false
+    classes:
+      - "car_horn"
+      - "siren"
+      - "glass_breaking"
+      - "crying_baby"
+      - "train"
+      - "crackling_fire"
+      - "clock_alarm"
+      - "speech"
+      - "bicycle_bell"
+  contextual_foreground:
+    confidence: 0.42
+    min_margin: 0.10
+    min_hits: 2
+    cooldown_seconds: 4.0
+    severity: "caution"
+    suppress_alerts: false
+    classes:
+      - "dog"
+      - "footsteps"
+      - "door_wood_knock"
+      - "door_wood_creaks"
+      - "clapping"
+      - "coughing"
+      - "sneezing"
+      - "laughing"
+      - "cat"
+      - "chainsaw"
+      - "hand_saw"
+      - "fireworks"
+      - "rooster"
+      - "crow"
+  chronic_background:
+    confidence: 0.65
+    min_margin: 0.20
+    min_hits: 3
+    cooldown_seconds: 8.0
+    severity: "informational"
+    suppress_alerts: true
+    classes:
+      - "engine"
+      - "wind"
+      - "washing_machine"
+      - "vacuum_cleaner"
+      - "airplane"
+      - "helicopter"
+      - "rain"
+      - "sea_waves"
+      - "thunderstorm"
+      - "crickets"
+      - "insects"
+      - "clock_tick"
+      - "water_drops"
+      - "pouring_water"
+      - "toilet_flush"
+      - "mouse_click"
+      - "keyboard_typing"
+      - "breathing"
+      - "snoring"
+      - "chirping_birds"
+      - "frog"
+      - "sheep"
+      - "cow"
+      - "pig"
+      - "hen"
+      - "brushing_teeth"
+      - "drinking_sipping"
+      - "can_opening"
+
+audioset_cue_rescue:
+  enabled: true
+  override_chronic_background: true
+  cues:
+    siren:
+      min_score: 0.25
+      labels:
+        - "Siren"
+        - "Civil defense siren"
+        - "Police car (siren)"
+        - "Ambulance (siren)"
+        - "Fire engine, fire truck (siren)"
+        - "Emergency vehicle"
+    car_horn:
+      min_score: 0.25
+      labels:
+        - "Vehicle horn, car horn, honking"
+        - "Car alarm"
+        - "Honk"
+        - "Air horn, truck horn"
+        - "Train horn"
+    speech:
+      min_score: 0.35
+      labels:
+        - "Speech"
+        - "Male speech, man speaking"
+        - "Female speech, woman speaking"
+        - "Child speech, kid speaking"
+        - "Conversation"
+        - "Shout"
+        - "Screaming"
+    glass_breaking:
+      min_score: 0.35
+      labels:
+        - "Shatter"
+        - "Breaking"
+    bicycle_bell:
+      min_score: 0.30
+      labels:
+        - "Bicycle bell"
+
 noise_robustness:
   enabled: true
   min_snr_db: 5.0
@@ -30,10 +178,10 @@ noise_robustness:
 
 safety_critical_classes:
   - "car_horn"
-  - "engine"
   - "siren"
   - "glass_breaking"
   - "crying_baby"
   - "dog"
   - "footsteps"
   - "train"
+  - "speech"

@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-11-12T14:45:00Z",
+  "v1_yolov8n": {
+    "model_name": "YOLOv8n (COCO pretrained)",
+    "supported_categories_count": 80,
+    "parameters": 3157200,
+    "weights_size_mb": 6.55,
+    "latency_ms": 38.2,
+    "fps_throughput": 26.2,
+    "detections_count": 5,
+    "detected_classes": [
+      "chair",
+      "couch",
+      "person"
+    ]
+  },
+  "v2_yoloworld": {
+    "model_name": "YOLO-World v2 Small (Open Vocabulary)",
+    "supported_categories_count": 225,
+    "parameters": 24700000,
+    "weights_size_mb": 24.70,
+    "latency_ms": 286.7,
+    "fps_throughput": 3.49,
+    "detections_count": 12,
+    "detected_classes": [
+      "bicycle rack",
+      "bollard",
+      "bus",
+      "eyeglasses",
+      "mailbox",
+      "man",
+      "pavement",
+      "pedestrian",
+      "police officer",
+      "recycling bin",
+      "sidewalk",
+      "sunglasses"
+    ],
+    "new_categories_detected": [
+      "bicycle rack",
+      "bollard",
+      "eyeglasses",
+      "mailbox",
+      "man",
+      "pavement",
+      "pedestrian",
+      "police officer",
+      "recycling bin",
+      "sidewalk",
+      "sunglasses"
+    ]
+  },
+  "comparison": {
+    "vocabulary_expansion_factor": "2.81x (+181.2%)",
+    "detection_density_increase": "2.40x",
+    "feature_vector_dimension_preserved": 128
+  }
+}

@@ -9,29 +9,318 @@ model:
   iou_threshold: 0.45
   device: "cpu"  # "cuda:0" when GPU available
 
+profiles:
+  v1:
+    name: "YOLOv8n"
+    weights: "artifacts/vision/yolov8n.pt"
+    input_size: 640
+    confidence_threshold: 0.35
+    iou_threshold: 0.45
+  v2:
+    name: "YOLO-Worldv2-S"
+    weights: "artifacts/v2/vision/best.pt"
+    input_size: 640
+    confidence_threshold: 0.25
+    iou_threshold: 0.45
+
+per_category_thresholds:
+  safety_critical:
+    confidence: 0.25
+    classes:
+      - "car"
+      - "sedan"
+      - "suv"
+      - "taxi"
+      - "police car"
+      - "ambulance"
+      - "fire truck"
+      - "bus"
+      - "school bus"
+      - "city bus"
+      - "truck"
+      - "delivery truck"
+      - "pickup truck"
+      - "semi-trailer"
+      - "motorcycle"
+      - "moped"
+      - "scooter"
+      - "electric scooter"
+      - "auto-rickshaw"
+      - "rickshaw"
+      - "bicycle"
+      - "mountain bike"
+      - "train"
+      - "subway train"
+      - "tram"
+      - "trolley"
+      - "person"
+      - "pedestrian"
+      - "man"
+      - "woman"
+      - "child"
+      - "baby"
+      - "toddler"
+      - "elderly person"
+      - "police officer"
+      - "construction worker"
+      - "cyclist"
+      - "traffic light"
+      - "pedestrian signal"
+      - "stop sign"
+      - "yield sign"
+      - "pothole"
+      - "manhole"
+      - "drain grate"
+      - "trench"
+      - "open ditch"
+      - "stairs"
+      - "staircase"
+      - "step"
+      - "curb"
+      - "curbstone"
+      - "fire"
+      - "flame"
+      - "open flame"
+      - "smoke"
+      - "broken glass"
+      - "exposed wire"
+      - "electrical wire"
+      - "moving machinery"
+  static_terrain:
+    confidence: 0.35
+    classes:
+      - "bollard"
+      - "traffic cone"
+      - "road barrier"
+      - "jersey barrier"
+      - "guard rail"
+      - "construction barrier"
+      - "fire hydrant"
+      - "utility pole"
+      - "telephone pole"
+      - "tree"
+      - "tree trunk"
+      - "door"
+      - "open door"
+      - "closed door"
+      - "gate"
+      - "turnstile"
+      - "ramp"
+      - "handrail"
+      - "railing"
+      - "wheelchair"
+      - "motorized wheelchair"
+      - "walker"
+      - "rollator"
+      - "stroller"
+      - "pram"
+      - "white cane"
+      - "crutches"
+      - "walking stick"
+      - "tactile paving"
+      - "crosswalk"
+      - "pedestrian crossing"
+      - "wet floor sign"
+      - "caution tape"
+      - "scaffolding"
+      - "dog"
+      - "service dog"
+      - "guide dog"
+  background_surfaces:
+    confidence: 0.55
+    classes:
+      - "sidewalk"
+      - "pavement"
+      - "road"
+      - "street"
+      - "asphalt"
+      - "floor"
+      - "carpet"
+      - "mat"
+      - "wall"
+      - "ceiling"
+      - "grass"
+      - "lawn"
+      - "flower bed"
+  accessories_small:
+    confidence: 0.42
+    classes:
+      - "eyeglasses"
+      - "sunglasses"
+      - "watch"
+      - "pen"
+      - "pencil"
+      - "spoon"
+      - "fork"
+      - "toothbrush"
+      - "toothpaste"
+      - "comb"
+      - "hairbrush"
+      - "keys"
+      - "wallet"
+      - "mailbox"
+      - "recycling bin"
+      - "trash can"
+      - "dustbin"
+
+filtering:
+  min_box_area_ratio: 0.0004
+  min_box_pixels: 12
+  max_aspect_ratio: 10.0
+  ground_hazard_min_y_ratio: 0.40
+  ground_hazard_classes:
+    - "pothole"
+    - "manhole"
+    - "drain grate"
+    - "trench"
+    - "open ditch"
+    - "curb"
+    - "curbstone"
+    - "step"
+    - "stairs"
+    - "staircase"
+    - "tactile paving"
+    - "broken glass"
+
+synonym_nms:
+  enabled: true
+  iou_threshold: 0.70
+  confidence_margin: 0.15
+  # Ordered highest-specificity first inside each synonym group
+  groups:
+    - ["police officer", "construction worker", "elderly person", "cyclist", "toddler", "baby", "child", "pedestrian", "woman", "man", "person"]
+    - ["crosswalk", "pedestrian crossing", "tactile paving", "curbstone", "road divider", "sidewalk", "asphalt", "pavement", "street", "road"]
+    - ["sunglasses", "eyeglasses"]
+    - ["police car", "ambulance", "fire truck", "taxi", "suv", "sedan", "car"]
+    - ["school bus", "city bus", "bus"]
+    - ["semi-trailer", "delivery truck", "pickup truck", "truck"]
+    - ["auto-rickshaw", "rickshaw", "electric scooter", "motorcycle", "moped", "scooter", "mountain bike", "bicycle"]
+    - ["staircase", "stairs", "step"]
+    - ["open door", "closed door", "door"]
+    - ["open flame", "flame", "fire"]
+    - ["jersey barrier", "road barrier", "guard rail"]
+    - ["open ditch", "trench"]
+    - ["recycling bin", "dustbin", "trash can"]
+    - ["street lamp", "streetlight", "utility pole", "telephone pole"]
+
 tracking:
   tracker_type: "bytetrack"
-  iou_threshold: 0.3
+  iou_threshold: 0.30
+  high_conf_threshold: 0.35
+  low_conf_threshold: 0.15
   max_age_seconds: 1.0
+  max_lost_frames: 5
+  min_hits: 2
+  ema_alpha: 0.60
+  depth_ema_alpha: 0.50
   track_history_length: 30
 
 depth_estimation:
   enabled: true
-  method: "perspective_geometric_proxy"  # Monocular depth relative cue
+  method: "perspective_geometric_proxy"  # Monocular depth relative cue (not metric meters)
+  horizon_ratio: 0.40
+  interior_crop_ratio: 0.50
+  trim_percentiles: [20.0, 80.0]
   near_threshold: 0.35                   # Normalized proximity threshold
   imminent_threshold: 0.70                # Highly proximate / looming threshold
 
 hazard_scoring:
   enabled: true
-  min_confidence: 0.35
+  min_confidence: 0.25
+  min_hits: 2
+  immediate_threshold: 0.68
+  caution_threshold: 0.42
+  critical_threshold_v2: 0.72
+  warning_threshold_v2: 0.50
+  caution_threshold_v2: 0.30
+  looming_rate_threshold: 0.05  # Relative area/depth expansion per second
+  spatial_hysteresis:
+    left_boundary: 0.3333
+    right_boundary: 0.6667
+    margin: 0.04
   critical_classes:
     - "car"
     - "truck"
     - "bus"
     - "motorcycle"
+    - "auto-rickshaw"
     - "bicycle"
     - "train"
     - "traffic light"
     - "stop sign"
     - "person"
-  looming_rate_threshold: 0.05  # Delta depth expansion per second
+    - "pedestrian"
+    - "pothole"
+    - "stairs"
+    - "curb"
+    - "fire"
+  static_road_classes:
+    - "pothole"
+    - "manhole"
+    - "drain grate"
+    - "trench"
+    - "open ditch"
+    - "curb"
+    - "curbstone"
+    - "step"
+    - "stairs"
+    - "staircase"
+    - "road barrier"
+    - "construction barrier"
+    - "jersey barrier"
+    - "guard rail"
+    - "bollard"
+    - "traffic cone"
+    - "broken glass"
+    - "tactile paving"
+  dynamic_hazard_classes:
+    - "car"
+    - "sedan"
+    - "suv"
+    - "taxi"
+    - "police car"
+    - "ambulance"
+    - "fire truck"
+    - "bus"
+    - "school bus"
+    - "city bus"
+    - "truck"
+    - "delivery truck"
+    - "pickup truck"
+    - "semi-trailer"
+    - "motorcycle"
+    - "moped"
+    - "scooter"
+    - "electric scooter"
+    - "auto-rickshaw"
+    - "rickshaw"
+    - "bicycle"
+    - "mountain bike"
+    - "train"
+    - "subway train"
+    - "tram"
+    - "trolley"
+    - "person"
+    - "pedestrian"
+    - "man"
+    - "woman"
+    - "child"
+    - "elderly person"
+    - "police officer"
+    - "construction worker"
+    - "cyclist"
+    - "dog"
+  background_surface_classes:
+    - "sidewalk"
+    - "pavement"
+    - "road"
+    - "street"
+    - "asphalt"
+    - "floor"
+    - "carpet"
+    - "mat"
+    - "wall"
+    - "ceiling"
+    - "grass"
+    - "lawn"
+    - "flower bed"
