@@ -105,3 +105,7 @@ env/
 .DS_Store
 Thumbs.db
 .idea/
+
+# >>> AUTO-MANAGED BY scripts/sync_gitignore.py (DO NOT EDIT MANUALLY) >>>
+# (clean: all scanned >=10MB, heavy, and secret files are already covered by static rules)
+# <<< AUTO-MANAGED BY scripts/sync_gitignore.py <<<

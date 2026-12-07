@@ -11,18 +11,55 @@ pose_extraction:
 classifier:
   architecture: "LSTM"
   weights: "artifacts/gesture/gesture_lstm.pt"
+  v2_weights: "artifacts/v2/gesture/best.pt"
   sequence_length: 24
   feature_dim: 132  # 33 * 4
   hidden_size: 128
   num_layers: 2
   dropout: 0.2
+  device: "cpu"
   acceptance_threshold: 0.75
+  v2_acceptance_threshold: 0.70
+  v2_entropy_threshold: 2.2
   classes:
     - "pointing"
     - "waving"
     - "stop"
     - "neutral"
 
+quality_gating:
+  enabled: true
+  point_visibility_threshold: 0.20
+  min_torso_visibility: 0.35
+  min_arm_visibility: 0.30
+  min_visible_landmarks: 6
+
+proximity_gating:
+  enabled: true
+  min_torso_height_ratio: 0.16
+  min_shoulder_width_ratio: 0.11
+  min_pose_height_ratio: 0.22
+  center_x: 0.50
+  max_horizontal_offset: 0.32
+  min_vision_proximity: 0.25
+
 temporal_processing:
   max_gap_seconds: 0.5
+  max_missing_frames: 3
   smoothing_window: 3
+  ema_alpha: 0.65
+  min_margin: 0.10
+  min_hits: 2
+  cooldown_seconds: 2.0
+  silent_classes:
+    - "neutral"
+    - "idle"
+    - "uncertain"
+
+per_class_thresholds:
+  stop: 0.72
+  pointing: 0.78
+  waving: 0.78
+  wave: 0.72
+  help: 0.70
+  emergency: 0.70

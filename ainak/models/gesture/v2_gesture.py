@@ -8,15 +8,18 @@ AINAK Multimodal Fusion Transformer.
 """
 from __future__ import annotations
 
-import time
 from collections import deque
 from pathlib import Path
+import time
 from typing import Any
+
 import numpy as np
 import torch
 from torch import nn
 
 from ...runtime.events import ModelEvent
+from .config_loader import load_gesture_config, resolve_gesture_path
+from .gating import GestureTemporalStabilizer, PoseQualityAssessment, assess_pose_quality
 
 GESTURE_CLASSES_V2 = (
     "idle",
@@ -70,6 +73,7 @@ class GestureTemporalNet(nn.Module):
 
     Emits 128-D embedding matching AINAK Multimodal Transformer specifications.
     """
+
     def __init__(
         self,
         feature_dim: int = FEATURES,
@@ -120,22 +124,35 @@ class GestureRecognizerV2:
 
     def __init__(
         self,
-        checkpoint: str | Path,
-        seq_len: int = SEQUENCE_LENGTH,
-        device: str = "cpu",
-        threshold: float = 0.70,
-        entropy_threshold: float = 2.2,
+        checkpoint: str | Path | None = None,
+        seq_len: int | None = None,
+        device: str | None = None,
+        threshold: float | None = None,
+        entropy_threshold: float | None = None,
+        *,
+        config_path: str | Path | None = None,
+        config: dict[str, Any] | None = None,
     ):
-        path = Path(checkpoint)
+        self.config = config if config is not None else load_gesture_config(config_path)
+        cls_cfg = self.config.get("classifier", {}) or {}
+
+        raw_ckpt = checkpoint if checkpoint is not None else cls_cfg.get("v2_weights", "artifacts/v2/gesture/best.pt")
+        path = resolve_gesture_path(raw_ckpt)
         if not path.is_file():
             raise FileNotFoundError(f"Gesture V2 checkpoint missing: {path}")
 
-        self.device = device
-        self.seq_len = seq_len
-        self.threshold = threshold
-        self.entropy_threshold = entropy_threshold
+        resolved_seq_len = int(seq_len if seq_len is not None else cls_cfg.get("sequence_length", SEQUENCE_LENGTH))
+        resolved_device = str(device if device is not None else cls_cfg.get("device", "cpu"))
+        resolved_threshold = float(threshold if threshold is not None else cls_cfg.get("v2_acceptance_threshold", 0.70))
+        resolved_entropy = float(entropy_threshold if entropy_threshold is not None else cls_cfg.get("v2_entropy_threshold", 2.2))
 
-        payload = torch.load(path, map_location=device, weights_only=False)
+        self.device = resolved_device
+        self.seq_len = resolved_seq_len
+        self.threshold = resolved_threshold
+        self._threshold_override = float(threshold) if threshold is not None else None
+        self.entropy_threshold = resolved_entropy
+
+        payload = torch.load(path, map_location=resolved_device, weights_only=False)
         self.labels = tuple(payload.get("labels", GESTURE_CLASSES_V2))
         self.model = GestureTemporalNet(
             feature_dim=FEATURES,
@@ -143,66 +160,90 @@ class GestureRecognizerV2:
             classes=len(self.labels),
             dropout=0.2,
             layers=2,
-        ).to(device)
+        ).to(resolved_device)
         self.model.load_state_dict(payload["state_dict"])
         self.model.eval()
 
-        self.sequence = GestureSequenceBufferV2(seq_len)
-        self._history: deque[str] = deque(maxlen=3)
+        self.sequence = GestureSequenceBufferV2(resolved_seq_len)
+        self.stabilizer = GestureTemporalStabilizer(self.config)
 
-    def append(self, normalized_landmarks: np.ndarray, timestamp: float | None = None) -> ModelEvent | None:
+    def reset(self) -> None:
+        """Reset both sequence buffer and temporal stabilizer state."""
+        self.sequence.clear()
+        self.stabilizer.reset_all()
+
+    def handle_missing_pose(self, timestamp: float | None = None) -> dict[str, Any]:
+        """Apply missing-frame grace period before resetting sequence buffer."""
+        explicit = timestamp is not None
+        ts = time.time() if timestamp is None else float(timestamp)
+        should_clear, reason, missing_count = self.stabilizer.record_missing(ts, explicit=explicit)
+        if should_clear:
+            self.sequence.clear()
+        return {
+            "buffer_cleared": should_clear,
+            "reason": reason,
+            "missing_frames": missing_count,
+            "max_missing_frames": self.stabilizer.max_missing_frames,
+            "buffer_fill": len(self.sequence._sequence),
+        }
+
+    def append(
+        self,
+        normalized_landmarks: np.ndarray,
+        timestamp: float | None = None,
+        *,
+        raw_landmarks: np.ndarray | None = None,
+        pose_quality: PoseQualityAssessment | None = None,
+        vision_proximity: float | None = None,
+    ) -> ModelEvent | None:
+        explicit = timestamp is not None
+        now = time.time() if timestamp is None else float(timestamp)
+        stream_reset, reset_reason = self.stabilizer.check_timestamp(now, explicit=explicit)
+        if stream_reset:
+            self.sequence.clear()
+
+        if pose_quality is None and raw_landmarks is not None:
+            pose_quality = assess_pose_quality(
+                raw_landmarks,
+                cfg=self.config,
+                vision_proximity=vision_proximity,
+            )
+
+        self.stabilizer.record_present()
         sequence = self.sequence.append(normalized_landmarks)
         if sequence is None:
             return None
 
         start = time.perf_counter()
-        now = time.time() if timestamp is None else timestamp
-
         with torch.no_grad():
             x = torch.from_numpy(sequence[None]).to(self.device)
             logits, embedding = self.model(x)
             probs = torch.softmax(logits, dim=-1)[0].cpu().numpy()
 
-        idx = int(probs.argmax())
-        confidence = float(probs[idx])
-        pred_label = self.labels[idx]
-
-        # Calculate prediction entropy to detect uncertain / unknown gestures
-        probs_clamped = np.clip(probs, 1e-8, 1.0)
-        entropy = -float(np.sum(probs_clamped * np.log(probs_clamped)))
-        is_unknown = entropy > self.entropy_threshold or confidence < self.threshold
-
-        self._history.append(pred_label if not is_unknown else "uncertain")
-        temporal_confirmed = (len(self._history) >= 2 and self._history[-1] == self._history[-2])
-
-        accepted = (not is_unknown) and temporal_confirmed and (confidence >= self.threshold)
-
-        latency = (time.perf_counter() - start) * 1000
-
-        labels_payload = (
-            [{"class": pred_label, "confidence": confidence}]
-            if accepted
-            else [{"class": "uncertain", "confidence": confidence}] if is_unknown else []
+        decision = self.stabilizer.step(
+            probs,
+            self.labels,
+            now,
+            base_threshold=self.threshold,
+            threshold_override=self._threshold_override,
+            pose_quality=pose_quality,
+            entropy_threshold=self.entropy_threshold,
+            stream_reset=stream_reset,
+            reset_reason=reset_reason,
         )
-
-        metadata = {
-            "probabilities": {label: float(probs[i]) for i, label in enumerate(self.labels)},
-            "top_class": pred_label if not is_unknown else "uncertain",
-            "raw_top_class": pred_label,
-            "raw_confidence": confidence,
-            "entropy": entropy,
-            "threshold_accepted": accepted,
-            "temporal_confirmed": temporal_confirmed,
-            "supported_classes_count": len(self.labels),
-        }
+        decision["supported_classes_count"] = len(self.labels)
+        latency = (time.perf_counter() - start) * 1000.0
+        labels_payload = decision.pop("labels_payload")
+        event_conf = decision.pop("event_confidence")
 
         return ModelEvent(
             modality="gesture",
             timestamp=now,
             feature=embedding[0].cpu().numpy(),
-            confidence=confidence,
+            confidence=event_conf,
             labels=labels_payload,
             available=True,
             latency_ms=latency,
-            metadata=metadata,
+            metadata=decision,
         )
+

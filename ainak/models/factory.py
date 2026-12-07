@@ -39,18 +39,39 @@ def get_vision_detector(version: str | None = None, device: str = "cpu", confide
         return VisionDetector(weights=weights, device=device, confidence=conf)
 
 
-def get_gesture_recognizer(version: str | None = None, device: str = "cpu", threshold: float | None = None) -> Any:
+def get_gesture_recognizer(
+    version: str | None = None,
+    device: str | None = None,
+    threshold: float | None = None,
+    config_path: str | Path | None = None,
+) -> Any:
+    from .gesture.config_loader import load_gesture_config, resolve_gesture_path
+
+    cfg = load_gesture_config(config_path)
+    cls_cfg = cfg.get("classifier", {}) or {}
+    resolved_device = str(device if device is not None else cls_cfg.get("device", "cpu"))
+    resolved_seq_len = int(cls_cfg.get("sequence_length", 24))
     active = (version or get_active_versions().get("gesture", "v1")).lower()
     if active == "v2":
         from .gesture.v2_gesture import GestureRecognizerV2
-        weights = ROOT / "artifacts" / "v2" / "gesture" / "best.pt"
-        thresh = threshold if threshold is not None else 0.70
-        return GestureRecognizerV2(checkpoint=weights, device=device, threshold=thresh)
+        weights = resolve_gesture_path(cls_cfg.get("v2_weights", ROOT / "artifacts" / "v2" / "gesture" / "best.pt"))
+        return GestureRecognizerV2(
+            checkpoint=weights,
+            seq_len=resolved_seq_len,
+            device=resolved_device,
+            threshold=threshold,
+            config=cfg,
+        )
     else:
         from .gesture.lstm import GestureRecognizer
-        weights = ROOT / "artifacts" / "gesture" / "gesture_lstm.pt"
-        thresh = threshold if threshold is not None else 0.75
-        return GestureRecognizer(checkpoint=weights, device=device, threshold=thresh)
+        weights = resolve_gesture_path(cls_cfg.get("weights", ROOT / "artifacts" / "gesture" / "gesture_lstm.pt"))
+        return GestureRecognizer(
+            checkpoint=weights,
+            seq_len=resolved_seq_len,
+            device=resolved_device,
+            threshold=threshold,
+            config=cfg,
+        )
 
 
 def get_hazard_engine(version: str | None = None) -> Any:

@@ -113,25 +113,36 @@ class DashboardService:
 
     def get_pose_tracker(self):
         if self._pose_tracker is None:
+            from ...models.gesture.config_loader import load_gesture_config, resolve_gesture_path
             from ...models.gesture.pose import create_pose_tracker
-            pose_model = self.paths.root / "artifacts" / "gesture" / "pose_landmarker_lite.task"
+
+            gesture_cfg = load_gesture_config()
+            pose_cfg = gesture_cfg.get("pose_extraction", {}) or {}
+            default_pose = self.paths.root / "artifacts" / "gesture" / "pose_landmarker_lite.task"
+            pose_model = default_pose if default_pose.is_file() else resolve_gesture_path(
+                pose_cfg.get("model_path", "artifacts/gesture/pose_landmarker_lite.task")
+            )
             self._pose_tracker = create_pose_tracker(
                 model_path=pose_model if pose_model.is_file() else None,
-                static_image_mode=False
+                static_image_mode=False,
+                min_detection_confidence=float(pose_cfg.get("min_detection_confidence", 0.5)),
+                min_tracking_confidence=float(pose_cfg.get("min_tracking_confidence", 0.5)),
             )
             LOG.info("Pose tracker created with model: %s", pose_model)
         return self._pose_tracker
 
     def get_gesture_recognizer(self):
         if self._gesture_recognizer is None:
+            from ...models.gesture.config_loader import load_gesture_config
             from ...models.gesture.lstm import GestureRecognizer
+
+            gesture_cfg = load_gesture_config()
             if not self.paths.gesture_weights.is_file():
                 raise FileNotFoundError(f"Gesture weights missing: {self.paths.gesture_weights}")
             self._gesture_recognizer = GestureRecognizer(
                 self.paths.gesture_weights,
-                seq_len=24,
                 device=self.device,
-                threshold=0.65
+                config=gesture_cfg,
             )
             LOG.info("GestureRecognizer loaded from %s", self.paths.gesture_weights)
         return self._gesture_recognizer
@@ -220,7 +231,17 @@ class DashboardService:
             },
             "gesture": {
                 "branch": "Bodily Gesture Recognition",
-                "model_name": "MediaPipe Pose Tasks + 2-Layer Bidirectional GestureLSTM",
+                "model_name": (
+                    "MediaPipe Pose Tasks + "
+                    f"{getattr(self._gesture_recognizer.model.lstm, 'num_layers', 2)}-Layer "
+                    f"{'Bidirectional' if getattr(getattr(self._gesture_recognizer.model, 'lstm', None), 'bidirectional', False) else 'Unidirectional'} "
+                    "GestureLSTM"
+                    if self._gesture_recognizer is not None
+                    else "MediaPipe Pose Tasks + 2-Layer Unidirectional GestureLSTM"
+                ),
+                "bidirectional": bool(
+                    getattr(getattr(getattr(self._gesture_recognizer, "model", None), "lstm", None), "bidirectional", False)
+                ),
                 "pose_task_bundle": str(pose_task_path),
                 "checkpoint": str(self.paths.gesture_weights),
                 "available": pose_task_path.is_file() and self.paths.gesture_weights.is_file(),
@@ -453,13 +474,15 @@ class DashboardService:
         }
 
     def infer_gesture_frame(self, frame_bgr: np.ndarray, timestamp: float | None = None) -> dict[str, Any]:
-        """Run MediaPipe Pose landmarker, extract skeleton, and pass to GestureLSTM."""
+        """Run MediaPipe Pose landmarker, evaluate pose quality/proximity, and pass to GestureLSTM."""
+        from ...models.gesture.gating import assess_pose_quality
         from ...models.gesture.lstm import normalize_landmarks
+
         tracker = self.get_pose_tracker()
         recognizer = self.get_gesture_recognizer()
         start = time.perf_counter()
 
-        now = timestamp if timestamp is not None else time.time()
+        now = float(timestamp) if timestamp is not None else time.time()
         stamp_ms = int(now * 1000)
 
         # 1. Extract 33 landmarks for visualization
@@ -468,6 +491,7 @@ class DashboardService:
 
         landmarks_raw = []
         normalized_vector = None
+        pose_quality = None
         if result.pose_landmarks and hasattr(result.pose_landmarks, "landmark"):
             for lm in result.pose_landmarks.landmark:
                 landmarks_raw.append({
@@ -476,22 +500,37 @@ class DashboardService:
                     "z": float(round(lm.z, 4)),
                     "visibility": float(round(getattr(lm, "visibility", 1.0), 4)),
                 })
-            points = np.array([[lm.x, lm.y, lm.z, getattr(lm, "visibility", 1.0)] for lm in result.pose_landmarks.landmark], dtype=np.float32)
+            points = np.array(
+                [[lm.x, lm.y, lm.z, getattr(lm, "visibility", 1.0)] for lm in result.pose_landmarks.landmark],
+                dtype=np.float32,
+            )
+            pose_quality = assess_pose_quality(points, cfg=recognizer.config)
             normalized_vector = normalize_landmarks(points)
 
         event = None
         if normalized_vector is not None:
-            event = recognizer.append(normalized_vector, now)
+            event = recognizer.append(normalized_vector, now, pose_quality=pose_quality)
+        else:
+            recognizer.handle_missing_pose(now if timestamp is not None else None)
 
         latency_ms = (time.perf_counter() - start) * 1000
 
         prediction = "buffering"
         confidence = 0.0
         probabilities = {}
+        gated = False
+        gate_reasons: list[str] = []
+        threshold_accepted = False
         if event is not None:
             prediction = event.metadata.get("top_class", "unknown")
             confidence = float(event.confidence)
             probabilities = event.metadata.get("probabilities", {})
+            gated = bool(event.metadata.get("gated", False))
+            gate_reasons = list(event.metadata.get("gate_reasons", []))
+            threshold_accepted = bool(event.metadata.get("threshold_accepted", False))
+        elif pose_quality is not None and not pose_quality.passed:
+            gated = True
+            gate_reasons = list(pose_quality.reasons)
 
         return {
             "timestamp": now,
@@ -503,6 +542,10 @@ class DashboardService:
             "predicted_gesture": prediction,
             "confidence": float(round(confidence, 4)),
             "probabilities": {k: float(round(v, 4)) for k, v in probabilities.items()},
+            "threshold_accepted": threshold_accepted,
+            "gated": gated,
+            "gate_reasons": gate_reasons,
+            "pose_quality": pose_quality.as_dict() if pose_quality is not None else None,
             "latency_ms": float(round(latency_ms, 2)),
         }
 

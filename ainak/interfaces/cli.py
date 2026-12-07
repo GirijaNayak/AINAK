@@ -135,28 +135,48 @@ def audio_mode(args) -> None:
 
 def gesture_mode(args) -> None:
     import cv2
-    from ..models.gesture.lstm import GestureRecognizer,extract_pose_landmarks
+    from ..models.gesture.config_loader import load_gesture_config
+    from ..models.gesture.lstm import GestureRecognizer, extract_pose_landmarks_with_quality
     from ..models.gesture.pose import create_pose_tracker
-    rec=GestureRecognizer(args.weights,args.sequence_length,args.device,args.threshold)
-    capture=cv2.VideoCapture(args.source if not str(args.source).isdigit() else int(args.source))
-    if not capture.isOpened(): raise RuntimeError(f"cannot open video source {args.source}")
-    out=[]
+
+    cfg = load_gesture_config()
+    pose_cfg = cfg.get("pose_extraction", {}) or {}
+    rec = GestureRecognizer(args.weights, args.sequence_length, args.device, args.threshold, config=cfg)
+    capture = cv2.VideoCapture(args.source if not str(args.source).isdigit() else int(args.source))
+    if not capture.isOpened():
+        raise RuntimeError(f"cannot open video source {args.source}")
+    out = []
     try:
-        with create_pose_tracker(model_path=args.pose_model,static_image_mode=False,model_complexity=1,min_detection_confidence=.5,min_tracking_confidence=.5) as pose:
-            fps=float(capture.get(cv2.CAP_PROP_FPS));fps=fps if np.isfinite(fps) and fps>0 else 30.
-            frame_index=0
+        with create_pose_tracker(
+            model_path=args.pose_model,
+            static_image_mode=False,
+            model_complexity=1,
+            min_detection_confidence=float(pose_cfg.get("min_detection_confidence", 0.5)),
+            min_tracking_confidence=float(pose_cfg.get("min_tracking_confidence", 0.5)),
+        ) as pose:
+            fps = float(capture.get(cv2.CAP_PROP_FPS))
+            fps = fps if np.isfinite(fps) and fps > 0 else 30.0
+            frame_index = 0
             while True:
-                ok,frame=capture.read()
-                if not ok: break
-                timestamp=float(capture.get(cv2.CAP_PROP_POS_MSEC))/1000.
-                if not np.isfinite(timestamp) or timestamp<0:timestamp=frame_index/fps
-                landmarks=extract_pose_landmarks(frame,pose,int(timestamp*1000))
+                ok, frame = capture.read()
+                if not ok:
+                    break
+                timestamp = float(capture.get(cv2.CAP_PROP_POS_MSEC)) / 1000.0
+                if not np.isfinite(timestamp) or timestamp < 0:
+                    timestamp = frame_index / fps
+                landmarks, quality, _ = extract_pose_landmarks_with_quality(
+                    frame, pose, int(timestamp * 1000), config=rec.config
+                )
                 if landmarks is not None:
-                    event=rec.append(landmarks,timestamp)
-                    if event and event.labels: out.append({"timestamp":event.timestamp,"labels":event.labels,"confidence":event.confidence})
-                frame_index+=1
-    finally: capture.release()
-    print(json.dumps({"frames_with_accepted_gestures":out,"count":len(out)},indent=2))
+                    event = rec.append(landmarks, timestamp, pose_quality=quality)
+                    if event and event.labels:
+                        out.append({"timestamp": event.timestamp, "labels": event.labels, "confidence": event.confidence})
+                else:
+                    rec.handle_missing_pose(timestamp)
+                frame_index += 1
+    finally:
+        capture.release()
+    print(json.dumps({"frames_with_accepted_gestures": out, "count": len(out)}, indent=2))
 
 
 def fusion_mode(args) -> None:

@@ -151,14 +151,18 @@ def export_session_features(session: Path, output: Path, *, vision_weights: Path
         statuses["audio"] = {"status": "ready", "checkpoint_id": _sha256(Path(audio_weights))}
     except Exception as exc:
         statuses["audio"] = {"status": "unavailable", "reason": f"{type(exc).__name__}: {exc}"}
+    gesture_cfg = None
     if Path(gesture_weights).is_file():
         try:
+            from ..models.gesture.config_loader import load_gesture_config
             from ..models.gesture.lstm import GestureRecognizer
+
+            gesture_cfg = load_gesture_config()
             payload = torch.load(gesture_weights, map_location=device, weights_only=False)
             hidden = int(payload.get("model_config", {}).get("hidden_size", 128))
             if hidden != 128:
                 raise ValueError(f"gesture checkpoint embedding dimension {hidden} is incompatible with fusion schema (128)")
-            gesture_model = GestureRecognizer(gesture_weights, 24, device, .75)
+            gesture_model = GestureRecognizer(gesture_weights, device=device, config=gesture_cfg)
             statuses["gesture"] = {"status": "ready", "checkpoint_id": _sha256(Path(gesture_weights))}
         except Exception as exc:
             statuses["gesture"] = {"status": "unavailable", "reason": f"{type(exc).__name__}: {exc}"}
@@ -191,8 +195,15 @@ def export_session_features(session: Path, output: Path, *, vision_weights: Path
             try:
                 if gesture_model is not None:
                     from ..models.gesture.pose import create_pose_tracker
-                    pose_context = create_pose_tracker(model_path=pose_model_path, static_image_mode=False, model_complexity=1,
-                        min_detection_confidence=.5, min_tracking_confidence=.5)
+
+                    pose_cfg = (gesture_cfg or {}).get("pose_extraction", {}) or {}
+                    pose_context = create_pose_tracker(
+                        model_path=pose_model_path,
+                        static_image_mode=False,
+                        model_complexity=1,
+                        min_detection_confidence=float(pose_cfg.get("min_detection_confidence", 0.5)),
+                        min_tracking_confidence=float(pose_cfg.get("min_tracking_confidence", 0.5)),
+                    )
                     pose = pose_context
                 fps = float(capture.get(cv2.CAP_PROP_FPS))
                 if not math.isfinite(fps) or fps <= 0:
@@ -226,24 +237,38 @@ def export_session_features(session: Path, output: Path, *, vision_weights: Path
                             errors.append(f"vision at {timestamp:.3f}s: {type(exc).__name__}: {exc}")
                     if gesture_model is not None and pose is not None:
                         try:
-                            from ..models.gesture.lstm import extract_pose_landmarks
-                            landmarks = extract_pose_landmarks(frame, pose, int(timestamp * 1000))
+                            from ..models.gesture.lstm import extract_pose_landmarks_with_quality
+
+                            landmarks, pose_quality, _ = extract_pose_landmarks_with_quality(
+                                frame,
+                                pose,
+                                int(timestamp * 1000),
+                                config=gesture_model.config,
+                            )
                             if landmarks is None:
-                                gesture_model.sequence.clear(); pose_times.clear()
+                                miss = gesture_model.handle_missing_pose(timestamp)
+                                if miss["buffer_cleared"]:
+                                    pose_times.clear()
                             else:
-                                if pose_times and timestamp - pose_times[-1] > .5:
-                                    gesture_model.sequence.clear(); pose_times.clear()
+                                max_gap = gesture_model.stabilizer.max_gap_seconds
+                                if pose_times and (timestamp <= pose_times[-1] or timestamp - pose_times[-1] > max_gap):
+                                    pose_times.clear()
                                 pose_times.append(timestamp)
                                 pose_times = pose_times[-gesture_model.seq_len:]
-                                event = gesture_model.append(landmarks, timestamp)
+                                event = gesture_model.append(landmarks, timestamp, pose_quality=pose_quality)
                                 if event is not None:
+                                    from ..models.gesture.lstm import GESTURE_LABELS
+
+                                    raw_top = event.metadata.get("top_class")
+                                    export_top = raw_top if raw_top in GESTURE_LABELS else None
                                     row = _record(f"{session_id}:gesture:{counts['gesture']}", session_id, session_id, "gesture",
                                         timestamp, pose_times[0], timestamp, np.asarray(event.feature),
                                         {"probabilities": event.metadata.get("probabilities", {}),
-                                         "top_class": event.metadata.get("top_class"),
-                                         "top_classes": ([{"class": event.metadata.get("top_class"), "confidence": event.confidence}]
-                                            if event.metadata.get("threshold_accepted") else []),
-                                         "threshold_accepted": event.metadata.get("threshold_accepted", False)},
+                                         "top_class": export_top,
+                                         "top_classes": list(event.labels),
+                                         "threshold_accepted": event.metadata.get("threshold_accepted", False),
+                                         "gated": event.metadata.get("gated", False),
+                                         "gate_reasons": event.metadata.get("gate_reasons", [])},
                                         event.confidence, "lstm_embedding", statuses["gesture"]["checkpoint_id"], PREPROCESSING_VERSIONS["gesture"])
                                     row["latency_ms"] = event.latency_ms
                                     emit(row)
