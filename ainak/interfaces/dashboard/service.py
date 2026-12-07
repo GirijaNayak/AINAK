@@ -22,10 +22,12 @@ import torch
 
 from ...config import Paths, RuntimeConfig
 from ...decision.alert_engine import Alert, AlertEngine
-from ...audio_output.speech import LocalSpeech
+from ...audio_output.speech import LocalSpeech, compute_stereo_pan
 from ...models.fusion.transformer import MultimodalTransformer, MODALITIES, DEFAULT_FEATURE_DIMS
+from ...runtime.config_loader import load_alerts_config, load_fusion_config
 from ...runtime.prerecorded_demo import _fusion_model
 from ...runtime.events import ModelEvent
+from ...runtime.trace import build_step_trace
 
 LOG = logging.getLogger("ainak.dashboard")
 
@@ -64,6 +66,8 @@ class DashboardService:
             return
         self.paths = Paths(Path(root_dir) if root_dir else Path("."))
         self.device = "cpu"  # default safe verified device
+        self._fusion_config = load_fusion_config()
+        self._alerts_config = load_alerts_config()
 
         # Model instances (lazy/cached)
         self._vision_detector = None
@@ -73,7 +77,7 @@ class DashboardService:
         self._gesture_recognizer = None
         self._fusion_model_instance = None
         self._fusion_metadata = None
-        self._alert_engine = AlertEngine()
+        self._alert_engine = AlertEngine(config=self._alerts_config)
         self._speech_engine = None
 
         self._initialized = True
@@ -158,7 +162,7 @@ class DashboardService:
     def get_speech_engine(self):
         if self._speech_engine is None:
             try:
-                self._speech_engine = LocalSpeech()
+                self._speech_engine = LocalSpeech(config=self._alerts_config)
                 LOG.info("LocalSpeech initialized")
             except Exception as exc:
                 LOG.warning("Could not initialize LocalSpeech: %s", exc)
@@ -554,17 +558,19 @@ class DashboardService:
         vision_feat: list[float] | None = None,
         audio_feat: list[float] | None = None,
         gesture_feat: list[float] | None = None,
-        timestamp: float | None = None
+        timestamp: float | None = None,
+        *,
+        spatial_zone: str | None = None,
+        horizontal_pos: float | None = None,
     ) -> dict[str, Any]:
-        """Execute the real Multimodal Transformer encoder forward pass."""
-        fusion_model, meta = self.get_fusion_model()
+        """Execute the real Multimodal Transformer encoder forward pass with finite/mask checks and trace."""
+        fusion_model, _ = self.get_fusion_model()
         if fusion_model is None:
             return {"error": "Fusion model unavailable", "status": "blocked"}
 
-        now = timestamp if timestamp is not None else time.time()
+        now = float(timestamp) if timestamp is not None else time.time()
         start = time.perf_counter()
 
-        # Prepare feature tensors [B=1, T=1, D]
         order = ("vision", "audio", "gesture")
         input_vectors = {"vision": vision_feat, "audio": audio_feat, "gesture": gesture_feat}
 
@@ -575,10 +581,15 @@ class DashboardService:
             dim = DEFAULT_FEATURE_DIMS[mod]
             vec = input_vectors.get(mod)
             if vec is not None and len(vec) == dim:
-                features[mod] = torch.tensor([[vec]], dtype=torch.float32, device=self.device)
-                mask[0, 0, idx] = True
-            else:
-                features[mod] = torch.zeros(1, 1, dim, dtype=torch.float32, device=self.device)
+                arr = np.asarray(vec, dtype=np.float32)
+                if np.isfinite(arr).all():
+                    features[mod] = torch.from_numpy(arr.copy()).view(1, 1, dim).to(self.device)
+                    mask[0, 0, idx] = True
+                    continue
+            features[mod] = torch.zeros(1, 1, dim, dtype=torch.float32, device=self.device)
+
+        if not bool(mask.any()):
+            return {"error": "No valid finite modality features supplied", "status": "masked_empty"}
 
         relative_times = torch.zeros(1, 1, dtype=torch.float32, device=self.device)
 
@@ -587,7 +598,6 @@ class DashboardService:
 
         latency_ms = (time.perf_counter() - start) * 1000
 
-        # Decode output
         alert_idx = int(out.alert_logits[0].argmax().item())
         alert_type = ["none", "informational", "caution", "urgent"][alert_idx]
         priority = float(out.priority[0].item())
@@ -595,10 +605,14 @@ class DashboardService:
         contributions = out.modality_contributions[0].cpu().tolist()
         context_vec = out.context[0].cpu().tolist()
 
-        # Decision engine pass
         observations = []
         if mask[0, 0, 0]:
-            observations.append({"modality": "vision", "confidence": confidence, "priority": priority, "class": "hazard", "timestamp": now})
+            obs_v: dict[str, Any] = {"modality": "vision", "confidence": confidence, "priority": priority, "class": "hazard", "timestamp": now}
+            if spatial_zone is not None:
+                obs_v["horizontal_zone"] = spatial_zone
+            if horizontal_pos is not None:
+                obs_v["center_x"] = horizontal_pos
+            observations.append(obs_v)
         if mask[0, 0, 1]:
             observations.append({"modality": "audio", "confidence": confidence, "priority": priority, "class": "vehicle", "timestamp": now})
         if mask[0, 0, 2]:
@@ -607,8 +621,9 @@ class DashboardService:
         decision_alert = self._alert_engine.decide(
             observations,
             now,
-            fusion={"trained": True, "priority": priority, "confidence": confidence, "alert_type": alert_type}
+            fusion={"trained": True, "priority": priority, "confidence": confidence, "alert_type": alert_type},
         )
+        diag = self._alert_engine.last_diagnostic
 
         decision_output = None
         if decision_alert is not None:
@@ -616,9 +631,32 @@ class DashboardService:
                 "text": decision_alert.text,
                 "priority": float(round(decision_alert.priority, 3)),
                 "kind": decision_alert.kind,
+                "tier": decision_alert.tier,
+                "direction": decision_alert.direction,
+                "pan_gains": list(decision_alert.pan_gains),
                 "sources": list(decision_alert.sources),
                 "timestamp": decision_alert.timestamp,
             }
+
+        modality_mask = {order[i]: bool(mask[0, 0, i].item()) for i in range(3)}
+        fusion_out_dict = {
+            "priority": float(round(priority, 4)),
+            "confidence": float(round(confidence, 4)),
+            "alert_type": alert_type,
+            "modality_contributions": [float(round(c, 4)) for c in contributions],
+        }
+        pipeline_trace = build_step_trace(
+            timestamp=now,
+            vision_event={"feature_dimensions": 128, "prediction": {"spatial_zone": spatial_zone}} if modality_mask["vision"] else None,
+            audio_event={"feature_dimensions": 2048, "prediction": {}} if modality_mask["audio"] else None,
+            gesture_event={"feature_dimensions": 128, "prediction": {}} if modality_mask["gesture"] else None,
+            modality_mask=modality_mask,
+            modality_ages_sec={mod: 0.0 if modality_mask[mod] else None for mod in order},
+            fusion_output=fusion_out_dict,
+            transformer_used=True,
+            alert=decision_alert,
+            decision_diag=diag,
+        )
 
         return {
             "timestamp": now,
@@ -641,19 +679,30 @@ class DashboardService:
                 "active_modalities": [order[i] for i in range(3) if mask[0, 0, i].item()],
             },
             "decision_engine_output": decision_output,
+            "suppression_reason": None if decision_alert is not None else (diag.reason if diag else "suppressed"),
+            "pipeline_trace": pipeline_trace,
             "latency_ms": float(round(latency_ms, 2)),
         }
 
-    def speak_alert(self, text: str, priority: int = 80) -> dict[str, Any]:
-        """Trigger local speech output with prioritized queue."""
+    def speak_alert(
+        self,
+        text: str,
+        priority: int = 80,
+        *,
+        zone: str | None = None,
+        horizontal_pos: float | None = None,
+    ) -> dict[str, Any]:
+        """Trigger local speech output with prioritized queue and grounded stereo pan metadata."""
+        pan_info = compute_stereo_pan(zone=zone, horizontal_pos=horizontal_pos)
         speaker = self.get_speech_engine()
         if speaker is None:
-            return {"queued": False, "spoken": False, "text_fallback": text, "backend": "none"}
-        queued = speaker.say(text, priority=priority)
+            return {"queued": False, "spoken": False, "text_fallback": text, "backend": "none", "pan": pan_info}
+        queued = speaker.say(text, priority=priority, pan=pan_info)
         diag = speaker.diagnostics()
         return {
             "queued": queued,
             "spoken": bool(diag.get("spoken_count", 0)),
             "text_fallback": None if diag.get("spoken_count") else text,
             "backend": diag.get("backend", "pyttsx3"),
+            "pan": pan_info,
         }

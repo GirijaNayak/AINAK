@@ -314,6 +314,7 @@ async def websocket_session_replay(websocket: WebSocket, session_id: str):
                 "transformer_used": record.get("transformer_used", True),
                 "fusion_output": record.get("fusion_output"),
                 "decision_engine_output": record.get("decision_engine_output"),
+                "pipeline_trace": record.get("pipeline_trace"),
                 "source_predictions": record.get("source_predictions", {}),
                 "stage_latency_ms": record.get("stage_latency_ms", {}),
             }

@@ -22,6 +22,8 @@
 *.joblib
 *.task
 weights/
+artifacts/**/*.pt
+artifacts/**/*.pth
 
 # ------------------------------------------------------------------------------
 # Large Bundles & Archives

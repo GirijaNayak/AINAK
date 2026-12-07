@@ -26,14 +26,40 @@ priorities:
     min_confidence: 0.30
     interrupt_current_speech: false
 
+hysteresis:
+  urgent_enter: 0.70
+  urgent_exit: 0.60
+  caution_enter: 0.40
+  caution_exit: 0.30
+  min_persistence: 1
+
+silent_labels:
+  - "nothing detected"
+  - "nothing"
+  - "none"
+  - "neutral"
+  - "idle"
+  - "uncertain"
+  - "silence"
+  - "ambient"
+  - "gated"
+  - "unknown"
+
 suppression:
   duplicate_window_seconds: 8.0
+  stale_seconds: 3.0
   max_queue_depth: 5
   drop_lowest_priority_when_full: true
+  urgent_override_priority: 0.68
+  urgent_preemption_delta: 0.20
 
 speech:
   primary_engine: "pyttsx3"
   fallback_engine: "system_speech"  # Windows .NET System.Speech
   rate_wpm: 180
   volume: 1.0
+  duplicate_suppression_seconds: 2.0
+  max_age_seconds: 4.0
+  urgent_preempt_priority: 75
   spatial_cue_prefix: true  # e.g., "Left: Car approaching"
+  stereo_pan_strength: 0.85  # Stereo panning only (not 3D HRTF)

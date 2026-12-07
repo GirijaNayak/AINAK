@@ -2,6 +2,7 @@
 model:
   name: "MultimodalTransformer"
   weights: "artifacts/fusion/fusion.pt"
+  v2_weights: "artifacts/v2/fusion/best.pt"
   architecture: "TransformerEncoder"
   embedding_dim: 128
   num_heads: 4
@@ -16,11 +17,23 @@ modality_dimensions:
   audio: 2048
   gesture: 128
 
+v2_modality_dimensions:
+  vision: 256
+  audio: 2048
+  gesture: 128
+
 temporal_alignment:
-  temporal_window_seconds: 2.0
+  temporal_window_seconds: 1.5
   lookback_seconds: 8.0
   stride_seconds: 1.0
   max_feature_age_seconds: 1.5
+  max_gap_seconds: 3.0
+  auto_reset_on_stream_switch: true
+
+missing_modality_policy:
+  require_finite: true
+  mask_missing_with_key_padding: true
+  allow_partial_modalities: true
 
 target_tasks:
   priority_prediction:

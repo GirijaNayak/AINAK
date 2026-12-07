@@ -20,6 +20,7 @@ from ..data.schemas import ALERT_TYPES, FEATURE_DIMS
 from .events import ModelEvent
 from .pipeline import MultimodalPipeline
 from .checkpoint_validation import real_training_checkpoint_issues
+from .trace import build_step_trace
 
 
 def _sha256(path: Path) -> str:
@@ -231,24 +232,47 @@ def run_prerecorded_demo(session: Path, features_jsonl: Path, output: Path, *,
                         }
                     window_inputs.append({"timestamp_seconds": window_frame.timestamp,
                                           "modalities": window_modalities})
+                fusion_out_dict = (
+                    {"priority": result.priority, "confidence": result.confidence,
+                     "alert_type": result.alert_type, "modality_contributions": result.modality_contributions}
+                    if result.transformer_used else None
+                )
+                modality_mask = {name: name in result.contributing_modalities for name in ("vision", "audio", "gesture")}
+                modality_ages = {
+                    name: (None if name not in available else round(timestamp - available[name].timestamp, 4))
+                    for name in ("vision", "audio", "gesture")
+                }
+                pipeline_trace = build_step_trace(
+                    timestamp=timestamp,
+                    vision_event=last_predictions.get("vision") if "vision" in available else None,
+                    audio_event=last_predictions.get("audio") if "audio" in available else None,
+                    gesture_event=last_predictions.get("gesture") if "gesture" in available else None,
+                    modality_mask=modality_mask,
+                    modality_ages_sec=modality_ages,
+                    fusion_output=fusion_out_dict,
+                    transformer_used=result.transformer_used,
+                    alert=result.alert,
+                    decision_diag=pipeline.alerts.last_diagnostic,
+                )
                 trace_row = {"timestamp_seconds": timestamp, "input_session_id": session_id,
                     "source_predictions": {name: last_predictions.get(name) for name in available},
                     "fusion_window_inputs": window_inputs,
                     "contributing_modalities": list(result.contributing_modalities),
-                    "modality_validity": {name: name in result.contributing_modalities for name in ("vision", "audio", "gesture")},
+                    "modality_validity": modality_mask,
                     "selected_fusion_window_timestamps": list(result.selected_window_timestamps),
                     "fusion_checkpoint_id": result.fusion_checkpoint_id,
                     "fusion_attempted": result.fusion_attempted,
                     "transformer_invocation_successful": result.transformer_used,
                     "fusion_error": result.fusion_error,
                     "transformer_used": result.transformer_used,
-                    "fusion_output": ({"priority": result.priority, "confidence": result.confidence,
-                        "alert_type": result.alert_type, "modality_contributions": result.modality_contributions}
-                        if result.transformer_used else None),
+                    "fusion_output": fusion_out_dict,
                     "decision_engine_output": (None if result.alert is None else {
                         "text": result.alert.text, "priority": result.alert.priority,
                         "kind": result.alert.kind, "sources": list(result.alert.sources),
+                        "direction": result.alert.direction,
+                        "pan_gains": list(result.alert.pan_gains),
                         "fallback": result.alert.fallback}),
+                    "pipeline_trace": pipeline_trace,
                     "stage_latency_ms": {"model_events": {row["modality"]: row.get("latency_ms", 0.) for row in group},
                                          "fusion_and_decision": inference_ms}}
                 trace.write(json.dumps(trace_row, allow_nan=False) + "\n")
