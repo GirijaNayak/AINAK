@@ -36,6 +36,7 @@ _DESCRIPTION_MAP = {
     "pothole": "Pothole",
     "stairs": "Stairs",
     "curb": "Curb",
+    "speech": "Nearby speech",
 }
 
 _SCENARIO_PHRASES = {
@@ -92,6 +93,7 @@ class AlertEngine:
         "pothole": 0.72,
         "stairs": 0.70,
         "curb": 0.62,
+        "speech": 0.55,
         "stop": 0.70,
         "pointing": 0.40,
         "waving": 0.25,

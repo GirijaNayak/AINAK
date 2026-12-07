@@ -1,0 +1,138 @@
+{
+  "generated_utc": "2026-12-07T18:07:30.925699+00:00",
+  "overall_passed": true,
+  "checks_passed": 6,
+  "checks_total": 6,
+  "total_elapsed_sec": 24.092,
+  "under_30s_target": true,
+  "automated_tests": {
+    "passed": 98,
+    "failed": 0,
+    "skipped": 0
+  },
+  "honesty_disclosures": [
+    "Speech verification defaults to offline Windows SAPI5 TTS audio; use scripts/verify_speech_audio.py --wav <clip.wav> for live human voice.",
+    "Directional audio cues use stereo left/right panning only (not 3D HRTF or head-tracked binaural rendering).",
+    "Depth/looming/hazard outputs are relative monocular proxies and heuristic scores, not metric distance (meters), speed (km/h), or collision probability.",
+    "V2 Transformer metrics (100.00% scenario accuracy, 78.12% alert accuracy, 0.8053 Macro-F1, 0.0932 MAE) come from the 360-example dataset (180/116/64 split).",
+    "Wearable glasses hardware integration and haptic actuators are future work."
+  ],
+  "checks": {
+    "checkpoints_loadable": {
+      "passed": true,
+      "elapsed_sec": 6.318,
+      "default_versions": {
+        "vision": "v1",
+        "gesture": "v1",
+        "hazard": "v1",
+        "fusion": "v1"
+      },
+      "files_present": {
+        "v1_vision": true,
+        "v1_audio_backbone": true,
+        "v1_audio_downstream": true,
+        "v1_gesture_lstm": true,
+        "v1_gesture_pose": true,
+        "v1_fusion": true,
+        "v2_vision": true,
+        "v2_gesture": true,
+        "v2_fusion": true
+      },
+      "v1_fusion_status": "ready",
+      "v2_fusion_params": 608142
+    },
+    "speech_cue_rescue": {
+      "passed": true,
+      "elapsed_sec": 0.769,
+      "source_kind": "offline_tts_synthesized_sapi5",
+      "effective_class": "speech",
+      "effective_confidence": 0.531,
+      "rescued_by_audioset": true,
+      "audioset_cue_label": "Speech",
+      "speech_related_audioset_tags": {
+        "Speech synthesizer": 0.8793,
+        "Speech": 0.531,
+        "Narration, monologue": 0.0295,
+        "Male speech, man speaking": 0.012
+      }
+    },
+    "audio_hazards_and_rejections": {
+      "passed": true,
+      "elapsed_sec": 0.581,
+      "car_horn": {
+        "class": "car_horn",
+        "conf": 0.9991,
+        "alert_eligible": true
+      },
+      "siren": {
+        "class": "siren",
+        "conf": 0.9664,
+        "alert_eligible": true
+      },
+      "quiet_hum": {
+        "class": "silence / ambient",
+        "is_silent": true,
+        "alert_eligible": false
+      },
+      "steady_fan_noise": {
+        "class": "silence / ambient",
+        "is_stationary_noise": true,
+        "alert_eligible": false
+      }
+    },
+    "stereo_cue_rendering": {
+      "passed": true,
+      "elapsed_sec": 0.006,
+      "left": {
+        "rms_left": 0.241872,
+        "rms_right": 0.028627
+      },
+      "center": {
+        "rms_left": 0.172223,
+        "rms_right": 0.172223,
+        "abs_rms_diff": 0.0
+      },
+      "right": {
+        "rms_left": 0.028627,
+        "rms_right": 0.241872
+      }
+    },
+    "v2_demo_mode_e2e": {
+      "passed": true,
+      "elapsed_sec": 14.706,
+      "branches_routed": {
+        "vision": "VisionDetectorV2",
+        "audio": "PannsCNN14 + DownstreamAudioClassifier",
+        "gesture": "GestureRecognizerV2",
+        "hazard": "ContextualHazardEngineV2",
+        "fusion": "V2MultimodalTransformer"
+      },
+      "parameters": 608142,
+      "fusion_output": {
+        "scenario": "VEHICLE_APPROACHING",
+        "priority": 0.4652,
+        "confidence": 0.5884,
+        "alert_type": "caution",
+        "modality_contributions": [
+          0.2704,
+          0.2695,
+          0.4601
+        ]
+      },
+      "trace_stages_count": 5,
+      "trace_stages": [
+        "vision_summary",
+        "audio_summary",
+        "gesture_summary",
+        "alignment_and_fusion",
+        "decision_and_output"
+      ]
+    },
+    "gitignore_push_safety": {
+      "passed": true,
+      "elapsed_sec": 1.71,
+      "returncode": 0,
+      "summary": "[sync_gitignore] scanned=4388 unignored_flagged=0 gitignore_updated=False untracked_now=0 tracked_risks_remaining=0"
+    }
+  }
+}

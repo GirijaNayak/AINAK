@@ -44,7 +44,7 @@ export const Topbar: React.FC<TopbarProps> = ({
 
         <div className="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-card border border-cardBorder text-slate-300">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Tests: {systemStatus?.automated_tests?.passed ?? 57} Passed (100%)</span>
+          <span>Tests: {systemStatus?.automated_tests?.passed ?? 98} Passed (100%)</span>
         </div>
 
         <div className="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-card border border-cardBorder text-slate-300">

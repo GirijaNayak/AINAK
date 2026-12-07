@@ -206,11 +206,54 @@ async def process_gesture_frame(payload: FramePayload):
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+class DemoModePayload(BaseModel):
+    version: str = "v2"
+
+
+@app.get("/api/demo/mode")
+async def get_demo_mode():
+    """Return active dashboard perception/fusion stack version ('v1' or 'v2')."""
+    return {
+        "active_version": service.get_demo_version(),
+        "available_versions": ["v1", "v2"],
+    }
+
+
+@app.post("/api/demo/mode")
+async def set_demo_mode(payload: DemoModePayload):
+    """Switch active dashboard perception/fusion stack version between 'v1' and 'v2'."""
+    try:
+        return service.set_demo_version(payload.version)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/demo/v2-step")
+async def run_v2_demo_step():
+    """Execute one full V2 end-to-end multimodal inference step (VisionDetectorV2 + CNN14 + GestureRecognizerV2 + V2MultimodalTransformer)."""
+    try:
+        frame = np.zeros((480, 640, 3), dtype=np.uint8)
+        t = np.arange(int(1.0 * 32000), dtype=np.float32) / 32000.0
+        waveform = (0.12 * np.sin(2.0 * np.pi * 660.0 * t)).astype(np.float32)
+        pose_seq = np.zeros((24, 132), dtype=np.float32)
+        pose_seq[:, 3::4] = 0.9
+        return service.infer_v2_demo_step(
+            frame_bgr=frame,
+            waveform_32k=waveform,
+            landmarks_sequence=pose_seq,
+            timestamp=time.time(),
+        )
+    except Exception as exc:
+        LOG.error("V2 demo step failed: %s", exc)
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 class FusionPayload(BaseModel):
     vision_feature: list[float] | None = None
     audio_feature: list[float] | None = None
     gesture_feature: list[float] | None = None
     timestamp: float | None = None
+    version: str | None = None
 
 
 @app.post("/api/fusion/infer")
@@ -221,7 +264,8 @@ async def run_transformer_fusion(payload: FusionPayload):
             vision_feat=payload.vision_feature,
             audio_feat=payload.audio_feature,
             gesture_feat=payload.gesture_feature,
-            timestamp=payload.timestamp
+            timestamp=payload.timestamp,
+            version=payload.version,
         )
         return result
     except Exception as exc:

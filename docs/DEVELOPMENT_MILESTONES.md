@@ -32,8 +32,8 @@ This document records the strict Git-based milestone workflow for the developmen
 ### Milestone 2: Vision Dashboard
 - Integrated YOLOv8n object detection (`artifacts/vision/yolov8n.pt`).
 - Interactive HTML5 canvas overlays for bounding boxes, class labels, track ID, age, and Left/Center/Right zone divisions.
-- Color-coded relative depth estimation (Near: `< 1.5m` in Red, Mid: `1.5 - 3.5m` in Amber, Far: `> 3.5m` in Cyan).
-- Looming rate warning arrow and assist hazard scoring meter.
+- Color-coded relative monocular depth proxy (Near: high proximity band in Red, Mid in Amber, Far in Cyan; dimensionless proxy, not metric meters).
+- Looming rate warning arrow and heuristic assistive hazard scoring meter.
 - Tracked objects dynamic table.
 
 ### Milestone 3: Audio Dashboard
@@ -44,7 +44,7 @@ This document records the strict Git-based milestone workflow for the developmen
 - 2048-D bottleneck latent feature strip visualizer.
 
 ### Milestone 4: Gesture Dashboard
-- Integrated Google MediaPipe Pose Tasks (`artifacts/gesture/pose_landmarker_lite.task`) + 2-layer Bidirectional GestureLSTM (`artifacts/gesture/gesture_lstm.pt`).
+- Integrated Google MediaPipe Pose Tasks (`artifacts/gesture/pose_landmarker_lite.task`) + 2-layer unidirectional GestureLSTM (`artifacts/gesture/gesture_lstm.pt`).
 - Real-time rendering of 33 pose landmarks and 18 skeletal bone connections in neon emerald on canvas.
 - 24-frame temporal sliding sequence buffer progress bar.
 - Gesture class probability bars for `pointing`, `waving`, `stop`, and `neutral`.

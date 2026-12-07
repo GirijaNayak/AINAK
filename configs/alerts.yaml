@@ -63,3 +63,4 @@ speech:
   urgent_preempt_priority: 75
   spatial_cue_prefix: true  # e.g., "Left: Car approaching"
   stereo_pan_strength: 0.85  # Stereo panning only (not 3D HRTF)
+  stereo_cue_playback: false  # Optional non-blocking L/R stereo earcon cue playback before speech (keep false in tests)

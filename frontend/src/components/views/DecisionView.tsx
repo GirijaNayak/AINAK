@@ -30,7 +30,7 @@ export const DecisionView: React.FC = () => {
       cooldown: '2.0s',
       preempt: 'YES (Halts active utterance)',
       color: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
-      scenario: 'Approaching vehicle horn within 2 meters, high optical loom hazard.',
+      scenario: 'Approaching vehicle horn with high image-space looming/proximity proxy and urgent acoustic cue.',
     },
     {
       rank: 2,

@@ -57,7 +57,7 @@
 - **Training Dataset:** `datasets/gesture-sessions/gesture_manifest.csv` (128 multi-subject kinematic sequences across 4 independent subjects: `subject_p01` through `subject_p04`).
 - **Input:** 24 temporal frames × 132 features (33 MediaPipe pose landmarks × normalized $(x, y, z, \text{visibility})$).
 - **Target Classes:** `pointing`, `waving`, `stop`, `neutral`.
-- **Architecture:** 2-layer Bidirectional LSTM, hidden dimension 128, dropout 0.2, linear projection to 4 gesture classes + 128-D bottleneck representation for fusion.
+- **Architecture:** 2-layer unidirectional LSTM, hidden dimension 128, dropout 0.2, linear projection to 4 gesture classes + 128-D bottleneck representation for fusion.
 - **Quantitative Benchmark (Held-out Test Participant Split):**
   - **Held-out Test Sequences:** 32 (from independent participant)
   - **Accuracy:** 1.0000 (100.0%)

@@ -79,6 +79,7 @@ DEFAULT_ALERTS_CONFIG: dict[str, Any] = {
         "urgent_preempt_priority": 75,
         "spatial_cue_prefix": True,
         "stereo_pan_strength": 0.85,
+        "stereo_cue_playback": False,
     },
 }
 

@@ -215,10 +215,56 @@ def live_mode(args) -> None:
     finally: capture.release(); cv2.destroyAllWindows()
 
 
+def v2_demo_mode(args) -> None:
+    """Run an end-to-end V2 stack inference step (Vision V2 + Audio + Gesture V2 + Hazard V2 + Fusion V2)."""
+    import cv2
+    from .dashboard.service import DashboardService
+    from ..models.audio.classifier import resample_mono_audio
+
+    service = DashboardService()
+    service.set_demo_version("v2")
+
+    if getattr(args, "image", None) and Path(args.image).is_file():
+        frame = cv2.imread(str(args.image))
+        if frame is None:
+            raise ValueError(f"Could not decode image: {args.image}")
+    else:
+        frame = np.zeros((480, 640, 3), dtype=np.uint8)
+
+    if getattr(args, "audio", None) and Path(args.audio).is_file():
+        import soundfile as sf
+        raw_wav, sr = sf.read(str(args.audio), dtype="float32", always_2d=False)
+        arr = np.asarray(raw_wav, dtype=np.float32)
+        if arr.ndim == 2:
+            arr = arr.mean(axis=1)
+        waveform_32k = resample_mono_audio(arr, int(sr), 32000)
+    else:
+        # 1.5s deterministic multi-tone smoke waveform when no WAV clip is provided
+        t = np.arange(int(1.5 * 32000), dtype=np.float32) / 32000.0
+        waveform_32k = (0.15 * np.sin(2.0 * np.pi * 660.0 * t)).astype(np.float32)
+
+    # Synthetic 24-frame normalized pose window (neutral upright torso)
+    pose_seq = np.zeros((24, 132), dtype=np.float32)
+    pose_seq[:, 3::4] = 0.9
+
+    result = service.infer_v2_demo_step(
+        frame_bgr=frame,
+        waveform_32k=waveform_32k,
+        landmarks_sequence=pose_seq,
+        timestamp=time.time(),
+    )
+    print(json.dumps(result, indent=2))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser=argparse.ArgumentParser(prog="python -m ainak.interfaces.cli",description="AI AINAK local research prototype; incomplete models fail explicitly")
-    parser.add_argument("--log-level",default="INFO"); sub=parser.add_subparsers(dest="command",required=True)
+    parser.add_argument("--log-level",default="INFO")
+    parser.add_argument("--version",choices=["v1","v2"],default=None,help="override active model stack version (or set AINAK_VERSION=v2)")
+    sub=parser.add_subparsers(dest="command",required=True)
     sub.add_parser("doctor",help="show local Python, torch, CUDA, and artifact readiness")
+    p_v2 = sub.add_parser("v2-demo", help="run end-to-end V2 stack demo step (VisionDetectorV2 + CNN14 + GestureRecognizerV2 + V2MultimodalTransformer)")
+    p_v2.add_argument("--image", type=Path, default=None, help="optional local image path")
+    p_v2.add_argument("--audio", type=Path, default=None, help="optional local WAV audio path")
     pose_status=sub.add_parser("pose-status",help="diagnose MediaPipe API, model bundle, and pose extraction readiness")
     pose_status.add_argument("--pose-model",type=Path,default=Path("artifacts/gesture/pose_landmarker_lite.task"))
     pose_status.add_argument("--verify-source",type=Path,default=None,help="optional path to image or video to verify real pose landmark extraction")
@@ -255,13 +301,20 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None=None) -> int:
     args=build_parser().parse_args(argv); configure_logging(args.log_level)
+    if getattr(args, "version", None):
+        os.environ["AINAK_VERSION"] = args.version
     try:
         if args.command=="doctor":
+            from ..models.factory import get_active_versions
             paths=Paths(); report={"python":sys.version,"torch":torch.__version__,"cuda_available":torch.cuda.is_available(),"device_count":torch.cuda.device_count(),
+                "active_versions":get_active_versions(),
                 "vision_weights":paths.vision_weights.exists(),"audio_weights":paths.audio_weights.exists(),"gesture_checkpoint":paths.gesture_weights.exists(),"fusion_checkpoint":paths.fusion_weights.exists(),
+                "v2_checkpoints":{"vision":(paths.root/"artifacts"/"v2"/"vision"/"best.pt").is_file(),"gesture":(paths.root/"artifacts"/"v2"/"gesture"/"best.pt").is_file(),"fusion":(paths.root/"artifacts"/"v2"/"fusion"/"best.pt").is_file()},
                 "cpu_threads":torch.get_num_threads(),"optional_packages":{"panns_inference":importlib.util.find_spec("panns_inference") is not None,
                 "PySide6":importlib.util.find_spec("PySide6") is not None,"pyttsx3":importlib.util.find_spec("pyttsx3") is not None}}
             print(json.dumps(report,indent=2)); return 0
+        if args.command=="v2-demo":
+            v2_demo_mode(args); return 0
         if args.command=="pose-status":
             from ..models.gesture.pose import pose_readiness
             report=pose_readiness(args.pose_model, verify_source=args.verify_source)

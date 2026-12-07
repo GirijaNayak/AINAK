@@ -5,10 +5,15 @@ import math
 import os
 import shutil
 import subprocess
+import tempfile
 import threading
 import time
+import wave
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 from ..runtime.config_loader import load_alerts_config
 
@@ -68,6 +73,99 @@ def compute_stereo_pan(
         "rendering_mode": "stereo_panning_only",
         "note": "Left/right stereo panning only; not 3D HRTF or head-tracked binaural rendering.",
     }
+
+
+def render_stereo_cue_wav(
+    direction: str | None = "center",
+    output_path: str | Path | None = None,
+    *,
+    horizontal_pos: float | None = None,
+    pan_strength: float = 0.85,
+    duration_sec: float = 0.30,
+    sample_rate: int = 22050,
+    freq_hz: float = 660.0,
+) -> dict[str, Any]:
+    """Render a short 16-bit PCM stereo directional earcon WAV using pure NumPy + stdlib wave.
+
+    Guarantees ``abs(rms_left - rms_right) == 0.0`` when resolved direction is ``"center"``,
+    ``rms_left > rms_right`` for ``"left"``, and ``rms_right > rms_left`` for ``"right"``.
+    Uses left/right stereo panning only (not 3D HRTF or head-tracked binaural rendering).
+    """
+    if duration_sec <= 0 or sample_rate < 8000:
+        raise ValueError("duration_sec must be > 0 and sample_rate >= 8000")
+
+    pan_info = compute_stereo_pan(
+        zone=direction,
+        horizontal_pos=horizontal_pos,
+        pan_strength=pan_strength,
+    )
+    n_samples = max(64, int(round(float(duration_sec) * int(sample_rate))))
+    t = np.arange(n_samples, dtype=np.float64) / float(sample_rate)
+
+    fade = min(n_samples // 6, max(16, int(0.015 * sample_rate)))
+    env = np.ones(n_samples, dtype=np.float64)
+    ramp = 0.5 * (1.0 - np.cos(np.pi * np.arange(fade) / float(fade)))
+    env[:fade] = ramp
+    env[-fade:] = ramp[::-1]
+
+    mono = 0.45 * env * (
+        0.75 * np.sin(2.0 * np.pi * float(freq_hz) * t)
+        + 0.25 * np.sin(2.0 * np.pi * (float(freq_hz) * 1.5) * t)
+    )
+    left_f = mono * float(pan_info["left_gain"])
+    right_f = mono * float(pan_info["right_gain"])
+
+    left_i16 = np.clip(np.round(left_f * 32767.0), -32768, 32767).astype(np.int16)
+    right_i16 = np.clip(np.round(right_f * 32767.0), -32768, 32767).astype(np.int16)
+
+    rms_left = float(np.sqrt(np.mean((left_i16.astype(np.float64) / 32768.0) ** 2)))
+    rms_right = float(np.sqrt(np.mean((right_i16.astype(np.float64) / 32768.0) ** 2)))
+    abs_rms_diff = abs(rms_left - rms_right)
+
+    written_path: str | None = None
+    if output_path is not None:
+        target = Path(output_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        interleaved = np.empty(n_samples * 2, dtype=np.int16)
+        interleaved[0::2] = left_i16
+        interleaved[1::2] = right_i16
+        with wave.open(str(target), "wb") as wf:
+            wf.setnchannels(2)
+            wf.setsampwidth(2)
+            wf.setframerate(int(sample_rate))
+            wf.writeframes(interleaved.tobytes())
+        written_path = str(target)
+
+    return {
+        "direction": pan_info["direction"],
+        "pan": pan_info["pan"],
+        "left_gain": pan_info["left_gain"],
+        "right_gain": pan_info["right_gain"],
+        "balanced_center": pan_info["balanced_center"],
+        "rendering_mode": "stereo_panning_only",
+        "note": pan_info["note"],
+        "sample_rate": int(sample_rate),
+        "channels": 2,
+        "num_frames": int(n_samples),
+        "rms_left": round(rms_left, 6),
+        "rms_right": round(rms_right, 6),
+        "abs_rms_diff": round(abs_rms_diff, 8),
+        "output_path": written_path,
+    }
+
+
+def _play_stereo_cue_nonblocking(wav_path: Path) -> bool:
+    """Best-effort async stereo cue WAV playback on Windows without blocking speech worker."""
+    try:
+        import winsound
+
+        winsound.PlaySound(
+            str(wav_path),
+            winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT,
+        )
+        return True
+    except Exception:
+        return False
 
 
 class _Pyttsx3Backend:
@@ -189,6 +287,8 @@ class LocalSpeech:
         self.urgent_preempt_priority = resolved_preempt
         self.pan_strength = float(speech_cfg.get("stereo_pan_strength", 0.85))
         self.spatial_cue_prefix = bool(speech_cfg.get("spatial_cue_prefix", True))
+        self.stereo_cue_playback = bool(speech_cfg.get("stereo_cue_playback", False))
+        self._cue_temp_path = Path(tempfile.gettempdir()) / "ainak_stereo_cue.wav"
 
         self._backend_factories = _backend_factories or [
             lambda: _Pyttsx3Backend(resolved_rate, voice, volume=volume),
@@ -315,6 +415,16 @@ class LocalSpeech:
                     continue
                 if pan_info is not None:
                     self.last_pan = pan_info
+                    if self.stereo_cue_playback:
+                        try:
+                            render_stereo_cue_wav(
+                                direction=pan_info.get("direction", "center"),
+                                output_path=self._cue_temp_path,
+                                pan_strength=self.pan_strength,
+                            )
+                            _play_stereo_cue_nonblocking(self._cue_temp_path)
+                        except Exception:
+                            pass
                 try:
                     backend.speak(text)
                     self.spoken_count += 1
@@ -350,6 +460,7 @@ class LocalSpeech:
             "dropped_stale_count": self.dropped_stale_count,
             "preempted_count": self.preempted_count,
             "last_pan": self.last_pan,
+            "stereo_cue_playback": self.stereo_cue_playback,
             "backend_error": self.backend_error,
             "backend_warnings": list(self.backend_warnings),
             "worker_stopped": not self._worker.is_alive(),

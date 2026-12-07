@@ -8,7 +8,7 @@
 [![Vite](https://img.shields.io/badge/Vite-5.0+-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4+-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Tests: 57 Passed](https://img.shields.io/badge/Tests-57%20Passed-brightgreen)](tests/)
+[![Tests: 98+ Passed](https://img.shields.io/badge/Tests-98%2B%20Passed-brightgreen)](tests/)
 
 > **A synchronized multimodal AI research prototype assisting visually impaired individuals through real-time computer vision, acoustic event recognition, body gesture kinematics, Transformer-based sensor fusion, deterministic hazard prioritization, and localized text-to-speech audio feedback.**
 
@@ -320,8 +320,8 @@ The policy defines 5 discrete operational urgency ranks:
 
 | Rank | Alert Type | Priority Threshold | Cooldown | Speech Preemption | Description & Example Scenario |
 |---|---|---|---|---|---|
-| **1** | `immediate_attention` | $\ge 0.60$ | 2.0 s | **Yes** (Interrupts current) | Imminent hazard (e.g., vehicle looming within 2 meters, approaching horn). |
-| **2** | `caution` | $\ge 0.50$ | 5.0 s | **No** (Appends to queue) | Stationary or crossing obstacle (e.g., pedestrian crossing 5 meters ahead). |
+| **1** | `immediate_attention` | $\ge 0.60$ | 2.0 s | **Yes** (Interrupts current) | Imminent hazard (high image-space looming/proximity proxy, approaching horn). |
+| **2** | `caution` | $\ge 0.50$ | 5.0 s | **No** (Appends to queue) | Stationary or crossing obstacle in walking corridor (e.g., pedestrian in path). |
 | **3** | `gesture_feedback` | $\ge 0.75$ | 3.0 s | **No** (Appends to queue) | Explicit user intent recognized (e.g., stop palm gesture held, confirming halt). |
 | **4** | `informational` | $\ge 0.50$ | 10.0 s | **No** (Appends to queue) | Background scene updates (e.g., bench or door detected off-path). |
 | **5** | `uncertain` | $\ge 0.30$ | 15.0 s | **No** (Lowest priority) | Ambiguous sensory inputs requiring user cross-verification. |
@@ -599,25 +599,26 @@ npm run dev
 
 ---
 
-## 19. Running Tests
+## 19. Running Tests & Pre-Demo Readiness Check
 
-The test suite validates model shapes, normalization logic, timestamp alignment tolerances, REST endpoints, and WebSocket replay:
+The automated test suite validates model shapes, pose/audio/vision contracts, V1 & V2 factory routing, stereo panning balance, timestamp alignment tolerances, REST endpoints, WebSocket replay, and `.gitignore` hygiene:
 
 ```powershell
-# Run the complete test suite (57 tests)
+# Run the complete test suite (98+ tests)
 .\.venv\Scripts\python -m pytest tests -v
 
-# Run unit tests only
-.\.venv\Scripts\python -m pytest tests/unit -v
+# Run fast pre-demo readiness verification (< 30s)
+.\.venv\Scripts\python scripts/run_panel_demo_check.py
 
-# Run integration tests only
-.\.venv\Scripts\python -m pytest tests/integration -v
+# Run V2 Demo Mode end-to-end (Vision V2 + Audio CNN14 + Gesture V2 + V2MultimodalTransformer)
+.\.venv\Scripts\python -m ainak.interfaces.cli --version v2 v2-demo
 ```
 
-Expected output:
-```text
-======================= 57 passed, 1 warning in 25.94s =======================
-```
+### V2 Expansion Stack & Empirical Scope (Research Prototype)
+- **Routing (`--version v2` / `AINAK_VERSION=v2` / `/api/demo/mode`):** Preserves `configs/version_config.yaml` defaulting to `v1` for backward compatibility while offering a clean one-switch V2 demo stack: `VisionDetectorV2` (YOLO-World v2 Small, 251 classes, 256-D feature), `PANNs CNN14` + `AudioMLP` (`2,048-D`), `GestureRecognizerV2` (25 classes, `128-D`), `ContextualHazardEngineV2`, and `V2MultimodalTransformer` (`608,142` parameters).
+- **V2 Held-Out Evaluation Scope:** On the `360`-example V2 fusion dataset (`180` train / `116` validation / `64` held-out test split; `reports/v2_transformer/05_EVALUATION_REPORT.md`), `V2MultimodalTransformer` achieved `100.00%` scenario accuracy, `78.12%` alert-tier accuracy, `0.8053` Alert Macro-F1, and `0.0932` Priority MAE. Because this split is small academic prototype data (`360` examples), results demonstrate pipeline learning rather than open-world generalization.
+- **Directional Audio Scope:** Speech and optional earcon cues use **left/right stereo panning only** (not 3D HRTF or head-tracked binaural rendering). Center detections enforce strict `|RMS_L - RMS_R| == 0.0`.
+- **Verification Tooling:** Spoken-word detection can be verified offline via Windows SAPI5 TTS or live human voice WAV input using `python scripts/verify_speech_audio.py [--wav path/to/voice.wav]`.
 
 ---
 
@@ -656,10 +657,11 @@ Controls:
 
 ## 22. Limitations & Future Improvements
 
-1. **Monocular Depth Ambiguity:** Depth estimation is performed via perspective bounding-box geometry and camera horizon contact rather than stereoscopic parallax or LiDAR time-of-flight. Surface reflections, uneven inclines, or hanging overhead hazards may have higher error margins.
+1. **Monocular Depth & Hazard Proxy Scope:** Depth and risk scoring use **relative monocular depth proxies**, **image-space looming/displacement**, and **heuristic hazard scores** rather than stereoscopic parallax, LiDAR, metric distance in meters, vehicle speed in km/h, or calibrated collision probability. Surface reflections, uneven inclines, or hanging overhead hazards may have higher error margins.
 2. **Extreme Acoustic Noise:** Although PANNs CNN14 maintains classification stability down to 0 dB SNR, severe wind noise across an unshielded microphone membrane requires physical deadcat shielding or digital multi-microphone beamforming.
-3. **Embedded Edge Compute:** Current CPU latency across all branches is ~85 ms total. Porting to low-power wearable embedded hardware (e.g., Raspberry Pi 5, NVIDIA Jetson Orin Nano) will benefit from INT8 quantization and ONNX Runtime execution.
-4. **Privacy Protection by Design:** Facial biometric embeddings are never generated or saved; raw visual frames can be discarded immediately once normalized 33-point skeletal landmark coordinates and bounding boxes are extracted.
+3. **Wearable Hardware & Embedded Compute (Future Work):** AI AINAK is currently a laptop/desktop Python + FastAPI prototype. Dedicated smart-glasses embedded deployment (e.g., Raspberry Pi 5, Jetson Orin Nano with INT8/ONNX quantization) remains **future work**.
+4. **Haptic Tactile Feedback & 3D HRTF (Future Work):** Directional feedback is currently limited to **stereo left/right audio panning** and TTS speech prefixes; **haptic vibration actuators** and **head-tracked 3D HRTF binaural audio** are planned **future work** and are not implemented in this codebase.
+5. **Privacy Protection by Design:** Facial biometric embeddings are never generated or saved; raw visual frames can be discarded immediately once normalized 33-point skeletal landmark coordinates and bounding boxes are extracted.
 
 ---
 
